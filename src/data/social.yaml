@@ -1,0 +1,81 @@
+# ==============================================================================
+# Contact Details, Social Profiles & Essay Share Buttons
+# ==============================================================================
+# Manage your office contact details, professional/academic directories, and
+# reader share options on clinical essays.
+
+# Primary practice email address
+email: "elena@rostovapsychology.com"
+
+# Practice phone or voicemail number (leave empty or remove if email-only)
+phone: "+1 (415) 555-0192"
+
+# Office location and telehealth licensure jurisdictions
+location: "San Francisco, CA & Online (CA, NY)"
+
+# External profiles & directories.
+# Supported `platform` values:
+#   linkedin | instagram | x | youtube | substack | spotify |
+#   researchgate | orcid | whatsapp | email | website
+# Toggle `enabled` or fine-tune visibility per placement (`showInFooter`,
+# `showInContact`, `showInAbout`).
+profiles:
+  - platform: "linkedin"
+    label: "LinkedIn"
+    url: "https://www.linkedin.com/in/elena-rostova-psyd"
+    enabled: true
+    showInFooter: true
+    showInContact: true
+    showInAbout: true
+
+  - platform: "substack"
+    label: "Substack Newsletter"
+    url: "https://rostovapsychology.substack.com"
+    enabled: true
+    showInFooter: true
+    showInContact: true
+    showInAbout: true
+
+  - platform: "orcid"
+    label: "ORCID Academic Record"
+    url: "https://orcid.org/0000-0002-1825-0097"
+    enabled: true
+    showInFooter: false
+    showInContact: false
+    showInAbout: true
+
+  - platform: "researchgate"
+    label: "ResearchGate"
+    url: "https://www.researchgate.net/profile/Elena-Rostova"
+    enabled: true
+    showInFooter: false
+    showInContact: false
+    showInAbout: true
+
+  - platform: "email"
+    label: "Email Office"
+    url: "mailto:elena@rostovapsychology.com"
+    enabled: true
+    showInFooter: true
+    showInContact: false
+    showInAbout: false
+
+  - platform: "instagram"
+    label: "Instagram"
+    url: "https://www.instagram.com/rostovapsychology"
+    enabled: false
+    showInFooter: true
+    showInContact: true
+    showInAbout: false
+
+# Reader sharing bar displayed at the end of each essay.
+# Supported platforms: "copy" | "linkedin" | "x" | "whatsapp" | "email"
+shareButtons:
+  enabled: true
+  title: "Share this essay"
+  platforms:
+    - "copy"
+    - "linkedin"
+    - "x"
+    - "whatsapp"
+    - "email"

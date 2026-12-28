@@ -1,0 +1,55 @@
+---
+import { getSiteConfig } from '@lib/config';
+import BaseHead, { type ArticleMeta } from '@components/layout/BaseHead.astro';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  articleMeta?: ArticleMeta;
+}
+
+const {
+  title,
+  description,
+  ogImage,
+  canonicalUrl,
+  noindex,
+  jsonLd,
+  articleMeta,
+} = Astro.props;
+const site = getSiteConfig();
+---
+
+<!doctype html>
+<html lang={site.locale || 'en'} class="scroll-smooth">
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      canonicalUrl={canonicalUrl}
+      noindex={noindex}
+      jsonLd={jsonLd}
+      articleMeta={articleMeta}
+    />
+  </head>
+  <body class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-unit-sm focus:left-unit-sm focus:z-50 focus:px-unit-md focus:py-unit-sm focus:rounded-none focus:bg-light-primary dark:focus:bg-dark-primary focus:text-light-on-primary dark:focus:text-dark-on-primary focus:font-label focus:text-label-md focus:outline-none focus:ring-2 focus:ring-light-on-surface dark:focus:ring-dark-on-surface"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

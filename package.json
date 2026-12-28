@@ -1,0 +1,36 @@
+{
+  "name": "psychologist-website-template",
+  "version": "1.0.0",
+  "description": "An open-source, configuration-driven website, essay blog, and appointment booking template for psychologists and therapists, built with Astro, Tailwind CSS, and Decap CMS.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "check": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cms:local": "npx decap-server",
+    "deploy:cf": "ASTRO_TELEMETRY_DISABLED=1 astro build && wrangler deploy",
+    "deploy:cf:dry-run": "ASTRO_TELEMETRY_DISABLED=1 astro build && WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=.wrangler/logs XDG_CONFIG_HOME=.wrangler/config wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.2.1",
+    "@astrojs/tailwind": "^6.0.2",
+    "@tailwindcss/forms": "^0.5.10",
+    "@tailwindcss/typography": "^0.5.16",
+    "astro": "^5.5.5",
+    "tailwindcss": "^3.4.17",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.13.10",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.9",
+    "wrangler": "^4.177.0"
+  }
+}

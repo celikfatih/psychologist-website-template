@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getSiteConfig, getUiConfig } from '@lib/config';
+import { getEntrySlug, calculateReadingTime } from '@lib/utils/content';
+import { formatDate } from '@lib/utils/date';
+import Card from '@components/ui/Card.astro';
+import Icon from '@components/ui/Icon.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, headingLevel = 'h3' } = Astro.props;
+const HeadingTag = headingLevel;
+const site = getSiteConfig();
+const ui = getUiConfig();
+
+const slug = getEntrySlug(post);
+const href = `/blog/${slug}`;
+const formattedDate = formatDate(post.data.pubDate, site.locale);
+const readingMinutes = post.data.readingTimeMinutes ?? calculateReadingTime(post.body);
+---
+
+<article data-post-category={post.data.category} class="group">
+  <Card variant="interactive" as="a" href={href} class="block">
+    <div class="flex flex-wrap items-center justify-between gap-unit-xs">
+      <span class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-dark-primary">
+        {post.data.category}
+      </span>
+      <span class="font-body text-label-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+        <span class="mx-1.5" aria-hidden="true">·</span>
+        <span>{readingMinutes} {ui.minRead}</span>
+      </span>
+    </div>
+
+    <HeadingTag class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface mt-unit-sm group-hover:text-light-primary dark:group-hover:text-dark-primary transition-colors duration-state-change">
+      {post.data.title}
+    </HeadingTag>
+
+    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-xs max-w-[680px]">
+      {post.data.description}
+    </p>
+
+    <span class="inline-flex items-center gap-unit-xs mt-unit-md font-label text-label-md text-light-primary dark:text-dark-primary">
+      <span>{ui.readEssay}</span>
+      <Icon name="arrow_forward" class="text-[16px]" />
+    </span>
+  </Card>
+</article>

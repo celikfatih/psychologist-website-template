@@ -1,0 +1,33 @@
+---
+import { getHomeConfig, getSiteConfig } from '@lib/config';
+import { buildPracticeGraph } from '@lib/seo/jsonld';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HeroSection from '@components/sections/HeroSection.astro';
+import PortfolioSection from '@components/sections/PortfolioSection.astro';
+import EssaysSection from '@components/sections/EssaysSection.astro';
+import ContactSection from '@components/sections/ContactSection.astro';
+
+const home = getHomeConfig();
+const site = getSiteConfig();
+
+const enabledSections = home.sectionOrder.filter((sectionKey) => home[sectionKey]?.enabled);
+const jsonLd = buildPracticeGraph({ currentUrl: site.siteUrl });
+---
+
+<BaseLayout title={site.title} description={site.description} jsonLd={jsonLd}>
+  {
+    enabledSections.map((sectionKey, index) => (
+      <div
+        class:list={[
+          index > 0 &&
+            'border-t border-light-outline-variant dark:border-dark-outline-variant',
+        ]}
+      >
+        {sectionKey === 'hero' && <HeroSection />}
+        {sectionKey === 'portfolio' && <PortfolioSection />}
+        {sectionKey === 'essays' && <EssaysSection />}
+        {sectionKey === 'contact' && <ContactSection />}
+      </div>
+    ))
+  }
+</BaseLayout>

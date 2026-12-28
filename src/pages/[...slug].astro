@@ -1,0 +1,97 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { getSiteConfig, getUiConfig } from '@lib/config';
+import {
+  getPublishedPages,
+  getEntrySlug,
+  RESERVED_PAGE_SLUGS,
+} from '@lib/utils/content';
+import { formatDate } from '@lib/utils/date';
+import { buildMarkdownPageGraph } from '@lib/seo/jsonld';
+import ProseLayout from '@layouts/ProseLayout.astro';
+import Card from '@components/ui/Card.astro';
+import Button from '@components/ui/Button.astro';
+
+export async function getStaticPaths() {
+  const pages = await getPublishedPages();
+  const reserved = new Set<string>(RESERVED_PAGE_SLUGS);
+
+  return pages
+    .map((page) => ({ page, slug: getEntrySlug(page) }))
+    .filter(({ slug }) => !reserved.has(slug))
+    .map(({ page, slug }) => ({
+      params: { slug },
+      props: { page },
+    }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page);
+
+const site = getSiteConfig();
+const ui = getUiConfig();
+
+const metaText = page.data.updatedDate
+  ? `${ui.lastUpdated}: ${formatDate(page.data.updatedDate, site.locale)}`
+  : undefined;
+
+const cta = page.data.cta;
+const slug = getEntrySlug(page);
+const canonicalUrl = new URL(`/${slug}`, site.siteUrl).toString();
+const jsonLd = buildMarkdownPageGraph({
+  title: page.data.title,
+  description: page.data.description,
+  slug,
+  updatedDate: page.data.updatedDate,
+  body: page.body,
+  faq: page.data.faq,
+});
+---
+
+<ProseLayout
+  title={page.data.title}
+  description={page.data.description}
+  overline={page.data.overline}
+  metaText={metaText}
+  canonicalUrl={canonicalUrl}
+  noindex={page.data.noindex}
+  jsonLd={jsonLd}
+  showBackLink={page.data.showBackLink}
+  backHref="/"
+  backLabel={ui.backToHome}
+  headings={headings}
+  showTableOfContents={page.data.showTableOfContents}
+>
+  <Content />
+
+  {
+    cta?.enabled && (
+      <div slot="after-prose" class="mt-unit-xl">
+        <Card variant="elevated" as="aside">
+          {cta.title && (
+            <h2 class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface">
+              {cta.title}
+            </h2>
+          )}
+          {cta.description && (
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-xs">
+              {cta.description}
+            </p>
+          )}
+          <div class="mt-unit-md">
+            <Button
+              label={cta.buttonLabel}
+              href={cta.buttonHref}
+              variant={cta.buttonVariant}
+              icon="arrow_forward"
+            />
+          </div>
+        </Card>
+      </div>
+    )
+  }
+</ProseLayout>

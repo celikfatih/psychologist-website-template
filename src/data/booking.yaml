@@ -1,0 +1,104 @@
+# ==============================================================================
+# Appointment Calendar, Session Types & Checkout Configuration
+# ==============================================================================
+# Powers the /booking page and homepage session cards.
+#
+# Booking Modes (`mode`):
+# - "built_in": Interactive 3-step session selector, dynamic calendar, and checkout card
+# - "external_embed": Embeds an external scheduling URL (Cal.com, Calendly, SimplePractice) in an iframe
+# - "external_link": Displays session cards linking directly to `paymentUrl` or `externalUrl`
+
+enabled: true
+mode: "built_in"
+externalUrl: ""
+
+pageTitle: "Schedule an Appointment"
+pageDescription: "Choose your session type, select a preferred date and time in Pacific Time (PT), and complete payment to confirm your booking."
+timezoneLabel: "Pacific Time (PT)"
+formatBadge: "Video or In-Person"
+
+currencySymbol: "$"
+currencyCode: "USD"
+
+# Session ID pre-selected when visiting /booking without a `?session=` query parameter
+defaultSessionId: "individual"
+
+# Available clinical session types (at least 1 required)
+sessions:
+  - id: "initial"
+    title: "Initial Consultation"
+    shortTitle: "Initial Consult"
+    duration: "30 minutes"
+    shortDuration: "30 min"
+    price: 95
+    format: "Video Consultation"
+    description: "An introductory conversation to discuss your goals and see if our approach feels like a good fit."
+    buttonLabel: "Select Session"
+    # Optional direct Stripe Payment Link or external booking URL per session:
+    # paymentUrl: "https://buy.stripe.com/example-initial"
+
+  - id: "individual"
+    title: "Individual Therapy"
+    shortTitle: "Individual"
+    duration: "50 minutes"
+    shortDuration: "50 min"
+    price: 165
+    format: "Video or in-person"
+    description: "A calm, structured space to explore anxiety, life transitions, and relational patterns at your own pace."
+    buttonLabel: "Select Session"
+    # paymentUrl: "https://buy.stripe.com/example-individual"
+
+  - id: "couples"
+    title: "Couples Counseling"
+    shortTitle: "Couples"
+    duration: "75 minutes"
+    shortDuration: "75 min"
+    price: 210
+    format: "Video or in-person"
+    description: "Guided dialogue for partners navigating communication impasses or major transitions."
+    buttonLabel: "Select Session"
+    # paymentUrl: "https://buy.stripe.com/example-couples"
+
+# Calendar availability rules
+availability:
+  # Days of the week open for booking (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
+  # Default [2, 3, 4, 5] corresponds to Tuesday through Friday
+  availableWeekdays:
+    - 2
+    - 3
+    - 4
+    - 5
+
+  # Minimum advance notice in days (e.g. 1 prevents same-day bookings)
+  leadTimeDays: 1
+
+  # How many months ahead clients can schedule
+  bookingWindowMonths: 3
+
+  # Specific holidays or away dates to block (ISO YYYY-MM-DD format)
+  blockedDates:
+    - "2026-12-24"
+    - "2026-12-25"
+    - "2026-12-31"
+
+  # Selectable start times displayed below the calendar for available dates
+  timeSlots:
+    - "9:00 AM"
+    - "10:30 AM"
+    - "1:00 PM"
+    - "3:30 PM"
+    - "5:00 PM"
+
+# Step 3 checkout & form submission behavior
+# `formProvider` options: "demo" | "netlify" | "formspree" | "stripe_link"
+checkout:
+  requirePaymentCard: true
+  formProvider: "demo"
+  actionUrl: ""
+  step1Title: "1. Select Session Type"
+  step2Title: "2. Choose Date & Time"
+  step3Title: "3. Confirm & Pay"
+  step3Subtitle: "Instant calendar confirmation · Free 24h rescheduling"
+  confirmButtonPrefix: "Confirm & Pay"
+  confirmedTitle: "Appointment Confirmed"
+  confirmedMessage: "Your session is scheduled and a calendar invitation has been sent to your email."

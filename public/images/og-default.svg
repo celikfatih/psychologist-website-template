@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Dr. Elena Rostova, Psy.D. — Clinical Psychologist &amp; Contemplative Psychotherapy">
+  <!-- Warm white canvas -->
+  <rect width="1200" height="630" fill="#FAFAF9" />
+
+  <!-- Architectural hairline frame (0px sharp edges, zero shadows) -->
+  <rect x="48" y="48" width="1104" height="534" fill="#F5F5F4" stroke="#D6D3D1" stroke-width="1.5" />
+  <rect x="72" y="72" width="1056" height="486" fill="#FAFAF9" stroke="#E7E5E4" stroke-width="1" />
+
+  <!-- Top overline -->
+  <text
+    x="132"
+    y="168"
+    font-family="Inter, -apple-system, 'Segoe UI', Helvetica, sans-serif"
+    font-size="16"
+    font-weight="600"
+    letter-spacing="3.5"
+    fill="#78716C"
+  >CLINICAL PSYCHOLOGY · SAN FRANCISCO &amp; ONLINE</text>
+
+  <line x1="132" y1="196" x2="228" y2="196" stroke="#78716C" stroke-width="2" />
+
+  <!-- Primary Display Title -->
+  <text
+    x="132"
+    y="292"
+    font-family="'Libre Baskerville', Georgia, 'Times New Roman', serif"
+    font-size="56"
+    font-weight="700"
+    fill="#1C1917"
+  >Dr. Elena Rostova, Psy.D.</text>
+
+  <!-- Subtitle -->
+  <text
+    x="132"
+    y="356"
+    font-family="'Libre Baskerville', Georgia, 'Times New Roman', serif"
+    font-size="28"
+    font-weight="400"
+    fill="#57534E"
+  >Contemplative Psychotherapy, Clinical Essays &amp; Consultations</text>
+
+  <!-- Bottom divider & metadata -->
+  <line x1="132" y1="456" x2="1068" y2="456" stroke="#E7E5E4" stroke-width="1.5" />
+
+  <text
+    x="132"
+    y="500"
+    font-family="Inter, -apple-system, 'Segoe UI', Helvetica, sans-serif"
+    font-size="18"
+    font-weight="500"
+    fill="#78716C"
+  >Thoughtful psychotherapy for life's quiet turning points</text>
+
+  <rect x="920" y="476" width="148" height="36" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1" />
+  <text
+    x="994"
+    y="499"
+    text-anchor="middle"
+    font-family="Inter, -apple-system, 'Segoe UI', Helvetica, sans-serif"
+    font-size="13"
+    font-weight="600"
+    letter-spacing="1.2"
+    fill="#50800A"
+  >CONFIDENTIAL</text>
+</svg>

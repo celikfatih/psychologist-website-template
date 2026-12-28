@@ -1,0 +1,233 @@
+---
+import '@/styles/global.css';
+import { getSiteConfig, getProfileConfig } from '@lib/config';
+import { buildPracticeGraph } from '@lib/seo/jsonld';
+
+export interface ArticleMeta {
+  publishedTime: string;
+  modifiedTime?: string;
+  section?: string;
+  tags?: string[];
+  authorName?: string;
+}
+
+export interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  articleMeta?: ArticleMeta;
+}
+
+const {
+  title,
+  description,
+  ogImage,
+  canonicalUrl,
+  noindex = false,
+  jsonLd,
+  articleMeta,
+} = Astro.props;
+
+const site = getSiteConfig();
+const profile = getProfileConfig();
+
+const pageTitle = title
+  ? title === site.title || title.includes(site.brandName)
+    ? title
+    : `${title} — ${site.brandName}`
+  : site.tagline
+    ? `${site.title} — ${site.tagline}`
+    : site.title;
+
+const metaDescription = description ?? site.description;
+const baseUrl = site.siteUrl || Astro.site?.toString() || 'https://example-psychology.com';
+
+const resolvedCanonical =
+  canonicalUrl ?? new URL(Astro.url.pathname, baseUrl).toString();
+
+const rawOgImage = ogImage ?? site.ogImage ?? '/images/og-default.svg';
+const resolvedOgImage = rawOgImage.startsWith('http')
+  ? rawOgImage
+  : new URL(rawOgImage, baseUrl).toString();
+
+const rssHref = new URL('/rss.xml', baseUrl).toString();
+
+const defaultAuthorName = profile.credentialsSuffix
+  ? `${profile.name}, ${profile.credentialsSuffix}`
+  : profile.name || site.brandName;
+const authorName = articleMeta?.authorName || defaultAuthorName;
+
+const robotsContent = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const enableLlmsTxt = site.seo?.enableLlmsTxt !== false;
+const twitterHandle = site.seo?.twitterHandle;
+
+const resolvedJsonLd = jsonLd ?? buildPracticeGraph({ currentUrl: resolvedCanonical });
+
+const googleFontsUrl =
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@400&display=swap';
+
+// Build optional CSS custom property overrides from site.themeOverrides
+const overrideDeclarations: string[] = [];
+
+if (site.themeOverrides?.light) {
+  for (const [key, val] of Object.entries(site.themeOverrides.light)) {
+    if (!val) continue;
+    const varName = key.startsWith('--')
+      ? key
+      : key.startsWith('light-')
+        ? `--ts-${key}`
+        : `--ts-light-${key}`;
+    overrideDeclarations.push(`${varName}: ${val};`);
+  }
+}
+
+if (site.themeOverrides?.dark) {
+  for (const [key, val] of Object.entries(site.themeOverrides.dark)) {
+    if (!val) continue;
+    const varName = key.startsWith('--')
+      ? key
+      : key.startsWith('dark-')
+        ? `--ts-${key}`
+        : `--ts-dark-${key}`;
+    overrideDeclarations.push(`${varName}: ${val};`);
+  }
+}
+
+const themeOverrideCss =
+  overrideDeclarations.length > 0
+    ? `:root { ${overrideDeclarations.join(' ')} }`
+    : '';
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta name="generator" content={Astro.generator} />
+
+<meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#161412" media="(prefers-color-scheme: dark)" />
+
+<title>{pageTitle}</title>
+<meta name="title" content={pageTitle} />
+<meta name="description" content={metaDescription} />
+<meta name="author" content={authorName} />
+<meta name="robots" content={robotsContent} />
+<link rel="canonical" href={resolvedCanonical} />
+
+{
+  site.enableRss && (
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={site.title}
+      href={rssHref}
+    />
+  )
+}
+
+{
+  enableLlmsTxt && (
+    <>
+      <link
+        rel="alternate"
+        type="text/plain"
+        title="LLM Context"
+        href="/llms.txt"
+      />
+      <link
+        rel="alternate"
+        type="text/plain"
+        title="LLM Full Knowledge Corpus"
+        href="/llms-full.txt"
+      />
+    </>
+  )
+}
+
+<!-- Open Graph -->
+<meta property="og:type" content={articleMeta ? 'article' : 'website'} />
+<meta property="og:site_name" content={site.brandName} />
+<meta property="og:locale" content={site.locale.replace('-', '_')} />
+<meta property="og:url" content={resolvedCanonical} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={metaDescription} />
+<meta property="og:image" content={resolvedOgImage} />
+
+{
+  articleMeta && (
+    <>
+      <meta property="article:published_time" content={articleMeta.publishedTime} />
+      {articleMeta.modifiedTime && (
+        <meta property="article:modified_time" content={articleMeta.modifiedTime} />
+      )}
+      {articleMeta.section && (
+        <meta property="article:section" content={articleMeta.section} />
+      )}
+      <meta property="article:author" content={authorName} />
+      {articleMeta.tags?.map((tag) => (
+        <meta property="article:tag" content={tag} />
+      ))}
+    </>
+  )
+}
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={resolvedCanonical} />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={metaDescription} />
+<meta name="twitter:image" content={resolvedOgImage} />
+{twitterHandle && <meta name="twitter:site" content={twitterHandle} />}
+{twitterHandle && <meta name="twitter:creator" content={twitterHandle} />}
+
+<!-- Non-render-blocking Google Fonts: Libre Baskerville, Inter & Source Code Pro -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="style" href={googleFontsUrl} />
+<link
+  rel="stylesheet"
+  href={googleFontsUrl}
+  media="print"
+  {...({ onload: "this.media='all'" } as Record<string, string>)}
+/>
+<noscript>
+  <link rel="stylesheet" href={googleFontsUrl} />
+</noscript>
+
+{themeOverrideCss && <style is:inline set:html={themeOverrideCss} />}
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(resolvedJsonLd)}
+/>
+
+<script is:inline define:vars={{ defaultTheme: site.defaultTheme }}>
+  (function () {
+    function applyTheme() {
+      try {
+        var stored = localStorage.getItem('site-theme');
+        var preference = stored || defaultTheme || 'light';
+        var isDark =
+          preference === 'dark' ||
+          (preference === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      } catch (e) {
+        // Fallback if localStorage is unavailable
+      }
+    }
+    applyTheme();
+    document.addEventListener('astro:after-swap', applyTheme);
+  })();
+</script>

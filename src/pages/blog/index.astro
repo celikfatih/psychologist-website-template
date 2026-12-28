@@ -1,0 +1,154 @@
+---
+import { getHomeConfig, getUiConfig } from '@lib/config';
+import { getPublishedPosts } from '@lib/utils/content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Chip from '@components/ui/Chip.astro';
+import Icon from '@components/ui/Icon.astro';
+import EssayCard from '@components/sections/EssayCard.astro';
+
+const { essays } = getHomeConfig();
+const ui = getUiConfig();
+const posts = await getPublishedPosts();
+
+const categories = Array.from(new Set(posts.map((post) => post.data.category)));
+---
+
+<BaseLayout title={essays.headline} description={essays.description}>
+  <div class="py-section-sm md:py-section-md lg:py-section-lg">
+    <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+      <div class="mb-unit-lg">
+        <a
+          href="/"
+          class="inline-flex items-center gap-unit-xs font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change"
+        >
+          <Icon name="arrow_back" class="text-[18px]" />
+          <span>{ui.backToHome}</span>
+        </a>
+      </div>
+
+      <header class="max-w-[680px]">
+        {
+          essays.overline && (
+            <p class="font-label text-label-sm uppercase tracking-widest text-light-primary dark:text-dark-primary mb-unit-sm">
+              {essays.overline}
+            </p>
+          )
+        }
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg font-bold text-light-tertiary dark:text-dark-on-surface">
+          {essays.headline}
+        </h1>
+        {
+          essays.description && (
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-sm">
+              {essays.description}
+            </p>
+          )
+        }
+      </header>
+
+      {
+        posts.length > 0 ? (
+          <>
+            <div
+              id="blog-category-filters"
+              role="toolbar"
+              aria-label="Filter essays by category"
+              class="flex flex-wrap items-center gap-unit-xs mt-unit-lg pb-unit-md border-b border-light-outline-variant dark:border-dark-outline-variant"
+            >
+              <Chip variant="filter" as="button" selected={true} dataCategory="all">
+                {ui.allCategories}
+              </Chip>
+              {categories.map((category) => (
+                <Chip variant="filter" as="button" selected={false} dataCategory={category}>
+                  {category}
+                </Chip>
+              ))}
+            </div>
+
+            <div id="blog-posts-list" class="flex flex-col gap-unit-md mt-unit-lg">
+              {posts.map((post) => (
+                <EssayCard post={post} headingLevel="h2" />
+              ))}
+            </div>
+
+            <p
+              id="blog-empty-filter-state"
+              class="hidden font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-lg"
+            >
+              {ui.noPostsFound}
+            </p>
+          </>
+        ) : (
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-lg">
+            {ui.noPostsFound}
+          </p>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  function initBlogCategoryFilter() {
+    const filterToolbar = document.getElementById('blog-category-filters');
+    if (!filterToolbar || filterToolbar.dataset.initialized === 'true') return;
+    filterToolbar.dataset.initialized = 'true';
+
+    const filterButtons = Array.from(
+      filterToolbar.querySelectorAll<HTMLButtonElement>('[data-category]')
+    );
+    const postCards = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-post-category]')
+    );
+    const emptyState = document.getElementById('blog-empty-filter-state');
+
+    const selectedClasses = [
+      'bg-light-primary',
+      'dark:bg-dark-primary',
+      'text-light-on-primary',
+      'dark:text-dark-on-primary',
+      'border-light-primary',
+      'dark:border-dark-primary',
+    ];
+    const unselectedClasses = [
+      'bg-transparent',
+      'text-light-on-surface-variant',
+      'dark:text-dark-on-surface-variant',
+      'border-light-border-medium',
+      'dark:border-dark-border-medium',
+      'hover:bg-light-surface-container-low',
+      'dark:hover:bg-dark-surface-container-low',
+      'hover:text-light-on-surface',
+      'dark:hover:text-dark-on-surface',
+    ];
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const selectedCategory = button.dataset.category || 'all';
+
+        filterButtons.forEach((btn) => {
+          const isActive = btn === button;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          selectedClasses.forEach((cls) => btn.classList.toggle(cls, isActive));
+          unselectedClasses.forEach((cls) => btn.classList.toggle(cls, !isActive));
+        });
+
+        let visibleCount = 0;
+        postCards.forEach((card) => {
+          const cardCategory = card.dataset.postCategory || '';
+          const shouldShow =
+            selectedCategory === 'all' || cardCategory === selectedCategory;
+          card.classList.toggle('hidden', !shouldShow);
+          if (shouldShow) visibleCount += 1;
+        });
+
+        if (emptyState) {
+          emptyState.classList.toggle('hidden', visibleCount > 0);
+        }
+      });
+    });
+  }
+
+  initBlogCategoryFilter();
+  document.addEventListener('astro:page-load', initBlogCategoryFilter);
+</script>

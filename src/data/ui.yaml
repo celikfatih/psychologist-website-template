@@ -1,0 +1,56 @@
+# ==============================================================================
+# User Interface Copy & Localization Strings
+# ==============================================================================
+# Translate or customize every button label, form field placeholder, accessibility
+# label, and navigation microcopy string across the entire website in one place
+# (for example, to localize the template into Turkish, Spanish, or German).
+
+# Navigation & Reading Flow
+backToHome: "Back to Home"
+readEssay: "Read essay"
+minRead: "min read"
+allCategories: "All Essays"
+noPostsFound: "No essays found in this category yet."
+shareThisEssay: "Share this essay"
+copyLink: "Copy link"
+linkCopied: "Link copied"
+authorBylinePrefix: "Written by"
+previousEssay: "Previous Essay"
+nextEssay: "Next Essay"
+tableOfContents: "On this page"
+lastUpdated: "Last updated"
+
+# Appointment Calendar Controls
+availableTimesFor: "Available times for"
+previousMonth: "Previous month"
+nextMonth: "Next month"
+
+# Booking & Payment Form Labels
+fullNameLabel: "Full Name"
+fullNamePlaceholder: "Jane Doe"
+emailLabel: "Email Address"
+emailPlaceholder: "jane@example.com"
+notesLabel: "Brief Notes (Optional)"
+notesPlaceholder: "Any scheduling preferences or accessibility needs..."
+paymentCardLabel: "Payment Card"
+encryptedLabel: "256-bit SSL Encrypted"
+cardNumberPlaceholder: "4242 •••• •••• 4242"
+expiryPlaceholder: "MM / YY"
+cvcPlaceholder: "CVC"
+
+# General Contact Inquiry Form Labels
+messageLabel: "Message"
+messagePlaceholder: "How can I assist you?"
+subjectLabel: "Subject"
+subjectPlaceholder: "Consultation inquiry"
+
+# Header & Accessibility Controls
+toggleThemeLabel: "Toggle color theme"
+openMenuLabel: "Open navigation menu"
+closeMenuLabel: "Close navigation menu"
+
+# 404 Not Found Page
+notFoundOverline: "Error 404"
+notFoundTitle: "This page could not be found"
+notFoundDescription: "The page or essay you are looking for may have moved, or the address may have been mistyped."
+notFoundButtonLabel: "Return to Home"

@@ -1,0 +1,97 @@
+# ==============================================================================
+# Site Identity, Metadata & Theme Configuration
+# ==============================================================================
+# Edit this file (or use the Decap CMS admin panel at /admin) to customize your
+# practice name, SEO metadata, default appearance, and footer notices.
+
+# Full browser tab title and default SEO title
+title: "Dr. Elena Rostova, Psy.D."
+
+# Concise brand name displayed in the top navigation bar and footer
+brandName: "Dr. Elena Rostova"
+
+# Short professional descriptor used alongside your brand name
+tagline: "Clinical Psychologist · Contemplative Psychotherapy"
+
+# Default meta description for search engines and social link previews
+description: "Independent clinical psychology practice of Dr. Elena Rostova, Psy.D. Offering contemplative individual therapy, couples dialogue, and clinical essays in San Francisco and online across California and New York."
+
+# Canonical production URL of your website (no trailing slash needed)
+siteUrl: "https://example-psychology.com"
+
+# BCP 47 language/locale tag used for date formatting, calendar headers, and HTML lang
+locale: "en-US"
+
+# Initial color mode for first-time visitors: "light" | "dark" | "system"
+defaultTheme: "light"
+
+# Show or hide the sun/moon theme switcher button in the header
+enableThemeToggle: true
+
+# Generate and advertise an RSS feed at /rss.xml for your clinical essays
+enableRss: true
+
+# Default Open Graph social preview image (path under public/)
+ogImage: "/images/og-default.svg"
+
+# Confidentiality or practice notice displayed beside the copyright year
+copyrightNotice: "All clinical sessions are strictly confidential."
+
+# Emergency crisis resource notice shown in the site footer
+# Set enabled: false to hide, or replace with your local crisis helpline.
+crisisDisclaimer:
+  enabled: true
+  text: "If you are experiencing a mental health emergency, please call or text 988 or visit your nearest emergency room."
+
+# ==============================================================================
+# Technical SEO & Generative Engine Optimization (GEO)
+# ==============================================================================
+# Controls Schema.org E-E-A-T structured data, AI search engine crawler rules
+# in /robots.txt, and machine-readable practice summaries at /llms.txt and
+# /llms-full.txt for accurate citations in ChatGPT, Claude, Perplexity, and
+# Google AI Overviews.
+seo:
+  # Generate /llms.txt and /llms-full.txt Markdown knowledge endpoints
+  enableLlmsTxt: true
+
+  # Allow AI search & citation crawlers (GPTBot, OAI-SearchBot, ClaudeBot,
+  # PerplexityBot, Google-Extended) in /robots.txt
+  allowAiCrawlers: true
+
+  # URL prefixes excluded from search indexing in /robots.txt
+  robotsDisallow:
+    - "/admin/"
+
+  # Primary Schema.org entity type for the clinical practice:
+  # "Psychologist" | "MedicalBusiness" | "ProfessionalService" | "Physician"
+  practiceType: "Psychologist"
+
+  # Optional X / Twitter handle for Twitter Card attribution (e.g. "@elenarostova")
+  # twitterHandle: "@elenarostova"
+
+  # Optional Schema.org price range indicator (e.g. "$$" or "$95–$210")
+  priceRange: "$$"
+
+  # Optional ISO 3166-2 primary licensure/office region code
+  geoRegion: "US-CA"
+
+  # Languages in which clinical services and essays are offered (ISO 639-1)
+  knowsLanguage:
+    - "en"
+
+# Optional color palette overrides (hex color values).
+# Leave light/dark empty ({}) to use the default warm stone palette from DESIGN.md,
+# or uncomment keys below to customize your brand accent and surfaces.
+themeOverrides:
+  light: {}
+    # primary: "#78716C"
+    # primary-hover: "#57534E"
+    # surface: "#FAFAF9"
+    # surface-container-low: "#F5F5F4"
+    # on-surface: "#1C1917"
+  dark: {}
+    # primary: "#A8A29E"
+    # primary-hover: "#D6D3D1"
+    # surface: "#161412"
+    # surface-container-low: "#1E1B18"
+    # on-surface: "#F5F5F4"

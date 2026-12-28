@@ -1,0 +1,149 @@
+# ==============================================================================
+# Homepage Sections & Layout Order Configuration
+# ==============================================================================
+# Control which sections appear on the homepage, reorder them via `sectionOrder`,
+# or hide any section by setting `enabled: false`.
+
+# Order in which enabled homepage sections render from top to bottom.
+# Valid keys: "hero" | "portfolio" | "essays" | "contact"
+sectionOrder:
+  - "hero"
+  - "portfolio"
+  - "essays"
+  - "contact"
+
+# ------------------------------------------------------------------------------
+# 1. Hero Section
+# ------------------------------------------------------------------------------
+hero:
+  enabled: true
+  overline: "Clinical Psychology · San Francisco & Online"
+  headline: "Thoughtful psychotherapy for life's quiet turning points"
+  description: "A calm, confidential clinical space for adults and couples exploring anxiety, grief, relational patterns, and transitions—in person in San Francisco or via secure video across California and New York."
+  buttons:
+    - label: "Book a Session"
+      href: "/booking"
+      variant: "primary"
+      size: "md"
+      icon: "calendar_today"
+      external: false
+      enabled: true
+    - label: "Read Essays"
+      href: "/blog"
+      variant: "secondary"
+      size: "md"
+      external: false
+      enabled: true
+  highlights:
+    - icon: "verified_user"
+      text: "Strictly confidential clinical care"
+    - icon: "videocam"
+      text: "In-person (SF) & secure video"
+    - icon: "schedule"
+      text: "Free 24-hour rescheduling"
+
+# ------------------------------------------------------------------------------
+# 2. Practice & Clinical Focus ("Portfolio") Section
+# ------------------------------------------------------------------------------
+portfolio:
+  enabled: true
+  overline: "Practice & Clinical Focus"
+  headline: "Areas of Practice"
+  description: "Sessions move at a steady, collaborative pace—attending both to immediate emotional relief and to the deeper patterns shaping how you live and work."
+
+  # Clinical focus areas displayed as sharp geometric tags with optional inline SVG icon names
+  specialties:
+    - label: "Anxiety & Overthinking"
+      icon: "psychology"
+    - label: "Life & Career Transitions"
+      icon: "arrow_forward"
+    - label: "Relational Patterns & Attachment"
+      icon: "favorite"
+    - label: "Grief, Loss & Burnout"
+      icon: "spa"
+    - label: "Contemplative Self-Inquiry"
+      icon: "self_improvement"
+    - label: "Creative & Academic Blocks"
+      icon: "menu_book"
+
+  # Automatically display session cards pulled from `src/data/booking.yaml`
+  showSessionCards: true
+
+  # Optional highlighted clinical guides or practice pages
+  featuredWorks:
+    enabled: true
+    title: "Clinical Programs & Guides"
+    items:
+      - title: "Online Psychotherapy Across California & New York"
+        meta: "Telehealth Guide · HIPAA-Compliant Video"
+        description: "How remote sessions work, practical recommendations for preparing a private space at home, and licensure details for telehealth care."
+        button:
+          label: "Read Telehealth Guide"
+          href: "/online-therapy"
+          variant: "secondary"
+          size: "sm"
+          external: false
+          enabled: true
+      - title: "Clinical Approach, Training & Credentials"
+        meta: "Practice Overview · 12+ Years Experience"
+        description: "Learn more about psychodynamic and contemplative modalities, academic training, and what to expect during an initial consultation."
+        button:
+          label: "Explore Background"
+          href: "/about"
+          variant: "secondary"
+          size: "sm"
+          external: false
+          enabled: true
+
+# ------------------------------------------------------------------------------
+# 3. Recent Essays ("Journal") Section
+# ------------------------------------------------------------------------------
+essays:
+  enabled: true
+  overline: "Journal"
+  headline: "Recent Essays"
+  description: "Occasional reflections on quiet attention, emotional honesty, relationships, and the unhurried work of psychotherapy."
+  maxItems: 3
+  viewAllButton:
+    label: "View All Essays"
+    href: "/blog"
+    variant: "secondary"
+    size: "sm"
+    external: false
+    enabled: true
+
+# ------------------------------------------------------------------------------
+# 4. Inquiries & Office ("Contact") Section
+# ------------------------------------------------------------------------------
+contact:
+  enabled: true
+  overline: "Inquiries & Office"
+  headline: "Get in Touch"
+  description: "For general questions about availability, speaking invitations, or scheduling an introductory call, reach out directly or send a brief message."
+  officeHours: "Tuesday – Friday · 9:00 AM – 6:00 PM PT"
+  buttons:
+    - label: "Schedule Online"
+      href: "/booking"
+      variant: "primary"
+      size: "md"
+      external: false
+      enabled: true
+    - label: "Direct Email"
+      href: "mailto:elena@rostovapsychology.com"
+      variant: "secondary"
+      size: "md"
+      external: false
+      enabled: true
+
+  # Contact Form Provider Options:
+  # - "demo": Instant client-side confirmation banner (safe default for static previews)
+  # - "netlify": Native Netlify Forms submission (`data-netlify="true"`)
+  # - "formspree": Submits via POST to `actionUrl` (e.g. "https://formspree.io/f/your-id")
+  # - "mailto": Opens visitor's default email client addressed to `social.yaml` email
+  contactForm:
+    enabled: true
+    provider: "demo"
+    actionUrl: ""
+    submitButtonLabel: "Send Inquiry"
+    privacyNote: "Please refrain from sharing sensitive clinical details in this general contact form."
+    successMessage: "Thank you for reaching out. Your message has been received and will be answered within two business days."

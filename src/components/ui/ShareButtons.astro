@@ -1,0 +1,130 @@
+---
+import { getSocialConfig, getUiConfig } from '@lib/config';
+import SocialIcon from './SocialIcon.astro';
+
+export interface Props {
+  title: string;
+  url: string;
+  class?: string;
+}
+
+const { title, url, class: className = '' } = Astro.props;
+
+const { shareButtons } = getSocialConfig();
+const ui = getUiConfig();
+
+const isEnabled = shareButtons.enabled !== false && shareButtons.platforms.length > 0;
+const headingText = shareButtons.title || ui.shareThisEssay;
+
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+const encodedWhatsApp = encodeURIComponent(`${title} — ${url}`);
+const encodedEmailBody = encodeURIComponent(`${title}\n\n${url}`);
+
+const shareTargets: Record<string, { label: string; href: string; external: boolean }> = {
+  linkedin: {
+    label: 'LinkedIn',
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+    external: true,
+  },
+  x: {
+    label: 'X',
+    href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
+    external: true,
+  },
+  whatsapp: {
+    label: 'WhatsApp',
+    href: `https://wa.me/?text=${encodedWhatsApp}`,
+    external: true,
+  },
+  email: {
+    label: 'Email',
+    href: `mailto:?subject=${encodedTitle}&body=${encodedEmailBody}`,
+    external: false,
+  },
+};
+
+const buttonClasses =
+  'inline-flex items-center gap-2 px-unit-sm py-2 rounded-none border border-light-border-medium dark:border-dark-border-medium bg-transparent font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface';
+---
+
+{
+  isEnabled && (
+    <div class:list={['flex flex-col sm:flex-row sm:items-center justify-between gap-unit-sm', className]}>
+      <span class="font-label text-label-sm uppercase tracking-[0.08em] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        {headingText}
+      </span>
+
+      <div class="flex flex-wrap items-center gap-unit-xs">
+        {shareButtons.platforms.map((platform) => {
+          if (platform === 'copy') {
+            return (
+              <button
+                type="button"
+                data-share-copy
+                data-url={url}
+                data-default-label={ui.copyLink}
+                data-copied-label={ui.linkCopied}
+                class={buttonClasses}
+              >
+                <SocialIcon platform="copy" size={15} />
+                <span data-share-copy-label>{ui.copyLink}</span>
+              </button>
+            );
+          }
+
+          const target = shareTargets[platform];
+          if (!target) return null;
+
+          return (
+            <a
+              href={target.href}
+              target={target.external ? '_blank' : undefined}
+              rel={target.external ? 'noopener noreferrer' : undefined}
+              aria-label={`${headingText}: ${target.label}`}
+              class={buttonClasses}
+            >
+              <SocialIcon platform={platform} size={15} />
+              <span>{target.label}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  )
+}
+
+<script>
+  function initShareCopyButtons() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-share-copy]');
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', async () => {
+        const shareUrl = btn.dataset.url || window.location.href;
+        const defaultLabel = btn.dataset.defaultLabel || 'Copy link';
+        const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+        const labelEl = btn.querySelector<HTMLElement>('[data-share-copy-label]');
+
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+
+          if (labelEl) {
+            labelEl.textContent = copiedLabel;
+          }
+          window.setTimeout(() => {
+            if (labelEl) {
+              labelEl.textContent = defaultLabel;
+            }
+          }, 2000);
+        } catch {
+          // Ignore clipboard permission rejections silently
+        }
+      });
+    });
+  }
+
+  initShareCopyButtons();
+  document.addEventListener('astro:page-load', initShareCopyButtons);
+</script>

@@ -1,0 +1,123 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  label: string;
+  name: string;
+  id?: string;
+  type?: 'text' | 'email' | 'tel' | 'textarea';
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  value?: string;
+  icon?: string;
+  hint?: string;
+  error?: string;
+  rows?: number;
+  inputmode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search' | string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  label,
+  name,
+  id,
+  type = 'text',
+  placeholder,
+  required = false,
+  disabled = false,
+  value,
+  icon,
+  hint,
+  error,
+  rows = 4,
+  inputmode,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const inputId = id ?? `field-${name}`;
+const helperId = hint || error ? `${inputId}-helper` : undefined;
+
+const sharedFieldClasses = [
+  'w-full bg-light-surface dark:bg-dark-surface rounded-none font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-secondary dark:placeholder:text-dark-secondary border transition-colors duration-state-change',
+  error
+    ? 'border-light-error dark:border-dark-error focus:border-light-error dark:focus:border-dark-error focus:outline-none focus:ring-2 focus:ring-light-error dark:focus:ring-dark-error'
+    : 'border-light-border-medium dark:border-dark-border-medium focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary focus:ring-offset-2 focus:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface dark:focus:ring-offset-dark-surface',
+  'disabled:bg-light-surface-container-low dark:disabled:bg-dark-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed',
+  icon ? 'pl-10 pr-4' : 'px-4',
+].join(' ');
+---
+
+<div class:list={['flex flex-col', className]}>
+  <label
+    for={inputId}
+    class="font-label text-label-md font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-unit-xs"
+  >
+    <span>{label}</span>
+    {required && (
+      <span class="text-light-primary dark:text-dark-primary ml-0.5" aria-hidden="true">
+        *
+      </span>
+    )}
+  </label>
+
+  <div class="relative">
+    {icon && (
+      <span
+        class:list={[
+          'pointer-events-none absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center',
+          type === 'textarea' ? 'top-3.5' : 'top-1/2 -translate-y-1/2',
+        ]}
+        aria-hidden="true"
+      >
+        <Icon name={icon} class="text-[20px]" />
+      </span>
+    )}
+
+    {type === 'textarea' ? (
+      <textarea
+        id={inputId}
+        name={name}
+        rows={rows}
+        placeholder={placeholder}
+        required={required}
+        disabled={disabled}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={helperId}
+        class:list={[sharedFieldClasses, 'py-unit-sm min-h-[120px] resize-y']}
+        {...rest}
+      >{value}</textarea>
+    ) : (
+      <input
+        id={inputId}
+        name={name}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        required={required}
+        disabled={disabled}
+        inputmode={inputmode as astroHTML.JSX.HTMLAttributes['inputmode']}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={helperId}
+        class:list={[sharedFieldClasses, 'h-12 py-unit-sm']}
+        {...rest}
+      />
+    )}
+  </div>
+
+  {(error || hint) && (
+    <p
+      id={helperId}
+      class:list={[
+        'mt-1.5 font-body text-[13px] leading-[1.5]',
+        error
+          ? 'text-light-error dark:text-dark-error'
+          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant',
+      ]}
+    >
+      {error ?? hint}
+    </p>
+  )}
+</div>

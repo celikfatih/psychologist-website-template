@@ -1,0 +1,68 @@
+---
+import { getSocialConfig } from '@lib/config';
+import SocialIcon from './SocialIcon.astro';
+
+export interface Props {
+  placement?: 'footer' | 'contact' | 'about';
+  variant?: 'icon' | 'pill';
+  class?: string;
+}
+
+const {
+  placement = 'footer',
+  variant = 'icon',
+  class: className = '',
+} = Astro.props;
+
+const social = getSocialConfig();
+
+const visibleProfiles = social.profiles.filter((profile) => {
+  if (profile.enabled === false) return false;
+  if (placement === 'footer') return profile.showInFooter !== false;
+  if (placement === 'contact') return profile.showInContact !== false;
+  if (placement === 'about') return profile.showInAbout !== false;
+  return true;
+});
+
+const isExternalUrl = (url: string) =>
+  !url.startsWith('mailto:') && !url.startsWith('tel:') && !url.startsWith('/');
+---
+
+{
+  visibleProfiles.length > 0 && (
+    <ul
+      aria-label="Social and academic profiles"
+      class:list={['flex flex-wrap items-center gap-unit-xs', className]}
+    >
+      {visibleProfiles.map((profile) => {
+        const external = isExternalUrl(profile.url);
+        return (
+          <li>
+            {variant === 'pill' ? (
+              <a
+                href={profile.url}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                class="inline-flex items-center gap-2 px-unit-sm py-2 rounded-none border border-light-border-medium dark:border-dark-border-medium bg-transparent font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface"
+              >
+                <SocialIcon platform={profile.platform} size={16} />
+                <span>{profile.label}</span>
+              </a>
+            ) : (
+              <a
+                href={profile.url}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                aria-label={profile.label}
+                title={profile.label}
+                class="w-10 h-10 rounded-none border border-light-border-medium dark:border-dark-border-medium bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low inline-flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface"
+              >
+                <SocialIcon platform={profile.platform} size={18} />
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

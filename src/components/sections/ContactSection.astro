@@ -1,0 +1,236 @@
+---
+import { getHomeConfig, getSocialConfig, getUiConfig } from '@lib/config';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import Card from '@components/ui/Card.astro';
+import InputField from '@components/ui/InputField.astro';
+import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
+import SocialLinks from '@components/ui/SocialLinks.astro';
+
+const { contact } = getHomeConfig();
+const social = getSocialConfig();
+const ui = getUiConfig();
+
+const formConfig = contact.contactForm;
+const isNetlify = formConfig.provider === 'netlify';
+const isFormspree = formConfig.provider === 'formspree';
+const formAction = isFormspree && formConfig.actionUrl ? formConfig.actionUrl : undefined;
+---
+
+<section id="contact" aria-labelledby="contact-heading" class="py-section-sm md:py-section-md lg:py-section-lg">
+  <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+    <SectionHeader
+      id="contact-heading"
+      overline={contact.overline}
+      title={contact.headline}
+      description={contact.description}
+    />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-unit-xl mt-unit-lg">
+      <div class="lg:col-span-5 flex flex-col justify-between gap-unit-lg">
+        <div>
+          <dl class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="py-unit-sm">
+              <dt class="flex items-center gap-unit-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <Icon
+                  name="mail"
+                  class="text-[20px] text-light-primary dark:text-dark-primary shrink-0"
+                />
+                <span>{ui.emailLabel}</span>
+              </dt>
+              <dd class="pl-[32px] font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-0.5">
+                <a
+                  href={`mailto:${social.email}`}
+                  class="hover:text-light-primary dark:hover:text-dark-primary underline underline-offset-4"
+                >
+                  {social.email}
+                </a>
+              </dd>
+            </div>
+
+            {
+              social.phone && (
+                <div class="py-unit-sm">
+                  <dt class="flex items-center gap-unit-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <Icon
+                      name="call"
+                      class="text-[20px] text-light-primary dark:text-dark-primary shrink-0"
+                    />
+                    <span>Phone</span>
+                  </dt>
+                  <dd class="pl-[32px] font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-0.5">
+                    <a
+                      href={`tel:${social.phone.replace(/[^\d+]/g, '')}`}
+                      class="hover:text-light-primary dark:hover:text-dark-primary"
+                    >
+                      {social.phone}
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+
+            {
+              social.location && (
+                <div class="py-unit-sm">
+                  <dt class="flex items-center gap-unit-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <Icon
+                      name="location_on"
+                      class="text-[20px] text-light-primary dark:text-dark-primary shrink-0"
+                    />
+                    <span>Location</span>
+                  </dt>
+                  <dd class="pl-[32px] font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-0.5">
+                    {social.location}
+                  </dd>
+                </div>
+              )
+            }
+
+            {
+              contact.officeHours && (
+                <div class="py-unit-sm">
+                  <dt class="flex items-center gap-unit-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <Icon
+                      name="schedule"
+                      class="text-[20px] text-light-primary dark:text-dark-primary shrink-0"
+                    />
+                    <span>Office Hours</span>
+                  </dt>
+                  <dd class="pl-[32px] font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-0.5">
+                    {contact.officeHours}
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
+
+          {
+            contact.buttons.length > 0 && (
+              <div class="flex flex-wrap items-center gap-unit-sm mt-unit-lg">
+                {contact.buttons.map((btn) => (
+                  <Button config={btn} />
+                ))}
+              </div>
+            )
+          }
+        </div>
+
+        <div class="pt-unit-sm">
+          <SocialLinks placement="contact" />
+        </div>
+      </div>
+
+      {
+        formConfig.enabled && (
+          <div class="lg:col-span-7">
+            <Card variant="default" as="div">
+              <form
+                id="contact-inquiry-form"
+                name="contact"
+                method="POST"
+                action={formAction}
+                data-netlify={isNetlify ? 'true' : undefined}
+                data-provider={formConfig.provider}
+                data-recipient={social.email}
+                class="flex flex-col gap-unit-md"
+              >
+                {isNetlify && <input type="hidden" name="form-name" value="contact" />}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-unit-md">
+                  <InputField
+                    label={ui.fullNameLabel}
+                    name="name"
+                    type="text"
+                    placeholder={ui.fullNamePlaceholder}
+                    required={true}
+                  />
+                  <InputField
+                    label={ui.emailLabel}
+                    name="email"
+                    type="email"
+                    placeholder={ui.emailPlaceholder}
+                    icon="mail"
+                    required={true}
+                  />
+                </div>
+
+                <InputField
+                  label={ui.subjectLabel}
+                  name="subject"
+                  type="text"
+                  placeholder={ui.subjectPlaceholder}
+                />
+
+                <InputField
+                  label={ui.messageLabel}
+                  name="message"
+                  type="textarea"
+                  rows={4}
+                  placeholder={ui.messagePlaceholder}
+                  required={true}
+                />
+
+                {formConfig.privacyNote && (
+                  <p class="font-body text-label-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {formConfig.privacyNote}
+                  </p>
+                )}
+
+                <div>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    label={formConfig.submitButtonLabel}
+                    icon="arrow_forward"
+                  />
+                </div>
+
+                <div
+                  id="contact-form-status"
+                  role="status"
+                  aria-live="polite"
+                  class="hidden p-unit-md rounded-none bg-light-status-success-bg dark:bg-dark-status-success-bg border border-light-status-success-border dark:border-dark-status-success-border text-light-success dark:text-dark-success font-body text-body-sm"
+                >
+                  {formConfig.successMessage}
+                </div>
+              </form>
+            </Card>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initContactForm() {
+    const form = document.getElementById('contact-inquiry-form') as HTMLFormElement | null;
+    const statusBanner = document.getElementById('contact-form-status');
+    if (!form || !statusBanner) return;
+
+    const provider = form.dataset.provider || 'demo';
+    const recipient = form.dataset.recipient || '';
+
+    form.addEventListener('submit', (event) => {
+      if (provider === 'demo') {
+        event.preventDefault();
+        statusBanner.classList.remove('hidden');
+        form.reset();
+      } else if (provider === 'mailto') {
+        event.preventDefault();
+        const data = new FormData(form);
+        const name = String(data.get('name') || '').trim();
+        const email = String(data.get('email') || '').trim();
+        const subject = String(data.get('subject') || 'Practice Inquiry').trim();
+        const message = String(data.get('message') || '').trim();
+        const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+        window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        statusBanner.classList.remove('hidden');
+      }
+    });
+  }
+
+  initContactForm();
+  document.addEventListener('astro:page-load', initContactForm);
+</script>

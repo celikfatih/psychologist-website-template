@@ -1,0 +1,75 @@
+# ==============================================================================
+# Header & Footer Navigation Configuration
+# ==============================================================================
+# Reorder, rename, add, or disable navigation links without touching code.
+# Set `enabled: false` on any link or button to hide it temporarily.
+
+header:
+  # Primary links shown in the top bar (and mobile drawer)
+  links:
+    - label: "About"
+      href: "/about"
+      external: false
+      enabled: true
+    - label: "Portfolio"
+      href: "/#portfolio"
+      external: false
+      enabled: true
+    - label: "Essays"
+      href: "/blog"
+      external: false
+      enabled: true
+    - label: "FAQ"
+      href: "/faq"
+      external: false
+      enabled: true
+    - label: "Contact"
+      href: "/#contact"
+      external: false
+      enabled: true
+
+  # Primary call-to-action button on the right side of the header
+  # Variants: "primary" | "secondary" | "ghost" | "destructive"
+  # Sizes: "sm" | "md" | "lg"
+  ctaButton:
+    label: "Book a Session"
+    href: "/booking"
+    variant: "primary"
+    size: "md"
+    external: false
+    enabled: true
+
+footer:
+  # Secondary navigation and utility/legal links shown in the footer
+  links:
+    - label: "Home"
+      href: "/"
+      external: false
+      enabled: true
+    - label: "About"
+      href: "/about"
+      external: false
+      enabled: true
+    - label: "Essays"
+      href: "/blog"
+      external: false
+      enabled: true
+    - label: "Online Therapy"
+      href: "/online-therapy"
+      external: false
+      enabled: true
+    - label: "FAQ"
+      href: "/faq"
+      external: false
+      enabled: true
+    - label: "Privacy Policy"
+      href: "/privacy-policy"
+      external: false
+      enabled: true
+    - label: "RSS"
+      href: "/rss.xml"
+      external: false
+      enabled: true
+
+  # Display enabled social/academic icons from social.yaml in the footer
+  showSocialLinks: true

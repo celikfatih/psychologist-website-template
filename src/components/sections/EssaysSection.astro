@@ -1,0 +1,39 @@
+---
+import { getHomeConfig, getUiConfig } from '@lib/config';
+import { getPublishedPosts } from '@lib/utils/content';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import Button from '@components/ui/Button.astro';
+import EssayCard from './EssayCard.astro';
+
+const { essays } = getHomeConfig();
+const ui = getUiConfig();
+const allPosts = await getPublishedPosts();
+const recentPosts = allPosts.slice(0, essays.maxItems);
+---
+
+<section id="essays" aria-labelledby="essays-heading" class="py-section-sm md:py-section-md lg:py-section-lg">
+  <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+    <SectionHeader
+      id="essays-heading"
+      overline={essays.overline}
+      title={essays.headline}
+      description={essays.description}
+    >
+      <Button slot="action" config={essays.viewAllButton} />
+    </SectionHeader>
+
+    {
+      recentPosts.length > 0 ? (
+        <div class="flex flex-col gap-unit-md mt-unit-lg">
+          {recentPosts.map((post) => (
+            <EssayCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-lg">
+          {ui.noPostsFound}
+        </p>
+      )
+    }
+  </div>
+</section>

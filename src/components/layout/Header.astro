@@ -1,0 +1,153 @@
+---
+import { getSiteConfig, getNavigationConfig, getUiConfig } from '@lib/config';
+import Button from '@components/ui/Button.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import MobileMenu from './MobileMenu.astro';
+
+const site = getSiteConfig();
+const navigation = getNavigationConfig();
+const ui = getUiConfig();
+
+const normalizePath = (p: string) =>
+  p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p;
+
+const currentPath = normalizePath(Astro.url.pathname);
+const navLinks = navigation.header.links.filter((link) => link.enabled !== false);
+---
+
+<header class="sticky top-0 z-40 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+  <div class="max-w-5xl mx-auto h-20 px-unit-sm sm:px-unit-md lg:px-unit-xl flex items-center justify-between gap-unit-md">
+    <a
+      href="/"
+      class="font-headline text-[19px] sm:text-[20px] font-bold tracking-[-0.015em] text-light-tertiary dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface shrink-0"
+    >
+      {site.brandName}
+    </a>
+
+    <nav
+      aria-label="Primary navigation"
+      class="hidden md:flex items-center gap-unit-md lg:gap-unit-lg"
+    >
+      {
+        navLinks.map((link) => {
+          const isHashLink = link.href.includes('#');
+          const linkPath = normalizePath(link.href);
+          const isExactMatch = !isHashLink && linkPath === currentPath;
+          const isSectionActive =
+            isExactMatch ||
+            (!isHashLink && linkPath !== '/' && currentPath.startsWith(`${linkPath}/`));
+
+          return (
+            <a
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+              aria-current={isExactMatch ? 'page' : undefined}
+              class:list={[
+                'font-label text-label-md lg:text-body-sm transition-colors duration-state-change py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface',
+                isSectionActive
+                  ? 'font-semibold text-light-on-surface dark:text-dark-on-surface underline underline-offset-8 decoration-2 decoration-light-primary dark:decoration-dark-primary'
+                  : 'font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface',
+              ]}
+            >
+              {link.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="flex items-center gap-unit-xs sm:gap-unit-sm">
+      {site.enableThemeToggle && <ThemeToggle />}
+
+      <div class="hidden md:block">
+        <Button config={navigation.header.ctaButton} />
+      </div>
+
+      <button
+        type="button"
+        data-mobile-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={ui.openMenuLabel}
+        data-open-label={ui.openMenuLabel}
+        data-close-label={ui.closeMenuLabel}
+        class="md:hidden w-10 h-10 rounded-none border border-light-border-medium dark:border-dark-border-medium bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low inline-flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface"
+      >
+        <svg
+          data-menu-icon-open
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg
+          data-menu-icon-close
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="square"
+          aria-hidden="true"
+          class="hidden"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <MobileMenu currentPath={currentPath} />
+</header>
+
+<script>
+  function initMobileMenu() {
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+    const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    if (!toggleBtn || !menu) return;
+    if (toggleBtn.dataset.bound === 'true') return;
+    toggleBtn.dataset.bound = 'true';
+
+    const openIcon = toggleBtn.querySelector<SVGElement>('[data-menu-icon-open]');
+    const closeIcon = toggleBtn.querySelector<SVGElement>('[data-menu-icon-close]');
+    const openLabel = toggleBtn.dataset.openLabel || 'Open navigation menu';
+    const closeLabel = toggleBtn.dataset.closeLabel || 'Close navigation menu';
+
+    const setMenuOpen = (isOpen: boolean) => {
+      menu.hidden = !isOpen;
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      toggleBtn.setAttribute('aria-label', isOpen ? closeLabel : openLabel);
+      openIcon?.classList.toggle('hidden', isOpen);
+      closeIcon?.classList.toggle('hidden', !isOpen);
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const currentlyOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!currentlyOpen);
+    });
+
+    menu.querySelectorAll('[data-mobile-nav-link]').forEach((link) => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        setMenuOpen(false);
+        toggleBtn.focus();
+      }
+    });
+  }
+
+  initMobileMenu();
+  document.addEventListener('astro:page-load', initMobileMenu);
+</script>

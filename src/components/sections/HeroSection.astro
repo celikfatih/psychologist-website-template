@@ -1,0 +1,92 @@
+---
+import { getHomeConfig, getProfileConfig } from '@lib/config';
+import Button from '@components/ui/Button.astro';
+import Chip from '@components/ui/Chip.astro';
+import Icon from '@components/ui/Icon.astro';
+
+const { hero } = getHomeConfig();
+const profile = getProfileConfig();
+const displayName = profile.credentialsSuffix
+  ? `${profile.name}, ${profile.credentialsSuffix}`
+  : profile.name;
+---
+
+<section aria-labelledby="hero-heading" class="py-section-sm md:py-section-md lg:py-section-lg">
+  <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-unit-md mb-unit-lg">
+      <img
+        src={profile.avatar}
+        alt={displayName}
+        width="80"
+        height="80"
+        decoding="async"
+        fetchpriority="high"
+        class="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover border border-light-border-medium dark:border-dark-border-medium bg-light-surface-container-low dark:bg-dark-surface-container-low shrink-0"
+      />
+      <div class="flex flex-col gap-unit-xs">
+        <div class="flex flex-wrap items-center gap-unit-sm">
+          <p class="font-label text-label-lg text-light-tertiary dark:text-dark-on-surface">
+            {displayName}
+          </p>
+          {
+            profile.availabilityStatus.enabled && (
+              <Chip variant="status" tone={profile.availabilityStatus.tone}>
+                {profile.availabilityStatus.label}
+              </Chip>
+            )
+          }
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {profile.role}
+          {profile.licenseInfo && <span class="mx-1.5" aria-hidden="true">·</span>}
+          {profile.licenseInfo && <span>{profile.licenseInfo}</span>}
+        </p>
+      </div>
+    </div>
+
+    {
+      hero.overline && (
+        <p class="font-label text-label-sm uppercase tracking-widest text-light-primary dark:text-dark-primary mb-unit-sm">
+          {hero.overline}
+        </p>
+      )
+    }
+
+    <h1
+      id="hero-heading"
+      class="font-display text-display-lg-mobile md:text-display-lg font-bold text-light-tertiary dark:text-dark-on-surface max-w-3xl"
+    >
+      {hero.headline}
+    </h1>
+
+    <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-[680px] mt-unit-md">
+      {hero.description}
+    </p>
+
+    {
+      hero.buttons.length > 0 && (
+        <div class="flex flex-wrap items-center gap-unit-sm mt-unit-lg">
+          {hero.buttons.map((btn) => (
+            <Button config={btn} />
+          ))}
+        </div>
+      )
+    }
+
+    {
+      hero.highlights.length > 0 && (
+        <ul class="flex flex-wrap items-center gap-x-unit-lg gap-y-unit-sm mt-unit-xl pt-unit-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          {hero.highlights.map((item) => (
+            <li class="inline-flex items-center gap-unit-xs font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <Icon
+                name={item.icon}
+                class="text-[18px] text-light-primary dark:text-dark-primary shrink-0"
+              />
+              <span>{item.text}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>

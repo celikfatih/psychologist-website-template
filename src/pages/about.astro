@@ -1,0 +1,206 @@
+---
+import { getProfileConfig, getUiConfig } from '@lib/config';
+import { buildProfilePageGraph } from '@lib/seo/jsonld';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/ui/Button.astro';
+import Card from '@components/ui/Card.astro';
+import Chip from '@components/ui/Chip.astro';
+import Icon from '@components/ui/Icon.astro';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import SocialLinks from '@components/ui/SocialLinks.astro';
+import CredentialList from '@components/sections/CredentialList.astro';
+
+const profile = getProfileConfig();
+const ui = getUiConfig();
+const { aboutPage } = profile;
+
+const displayName = profile.credentialsSuffix
+  ? `${profile.name}, ${profile.credentialsSuffix}`
+  : profile.name;
+
+const educationItems = aboutPage.educationSection.items.map((item) => ({
+  primary: item.degree,
+  secondary: item.institution,
+  meta: item.period,
+  details: item.details,
+}));
+
+const credentialItems = aboutPage.credentialsSection.items.map((item) => ({
+  primary: item.title,
+  secondary: item.identifier
+    ? `${item.organization} · ${item.identifier}`
+    : item.organization,
+  badge: item.status,
+}));
+
+const publicationItems = aboutPage.publicationsSection.items.map((item) => ({
+  primary: item.title,
+  secondary: item.venue,
+  meta: item.year,
+  href: item.url,
+  linkLabel: item.buttonLabel || 'Read',
+}));
+
+const jsonLd = buildProfilePageGraph();
+---
+
+<BaseLayout title={`${displayName} — About`} description={aboutPage.lead} jsonLd={jsonLd}>
+  <div class="py-section-sm md:py-section-md lg:py-section-lg">
+    <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+      {/* Back to Home Link */}
+      <div class="mb-unit-lg">
+        <a
+          href="/"
+          class="inline-flex items-center gap-unit-xs font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change"
+        >
+          <Icon name="arrow_back" class="text-[18px]" />
+          <span>{ui.backToHome}</span>
+        </a>
+      </div>
+
+      {/* Portrait & Professional Identity Header */}
+      <div class="flex flex-col sm:flex-row sm:items-center gap-unit-md mb-unit-xl pb-unit-lg border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <img
+          src={profile.avatar}
+          alt={displayName}
+          width="112"
+          height="112"
+          decoding="async"
+          fetchpriority="high"
+          class="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover border border-light-border-medium dark:border-dark-border-medium bg-light-surface-container-low dark:bg-dark-surface-container-low shrink-0"
+        />
+        <div class="flex flex-col gap-unit-xs">
+          <div class="flex flex-wrap items-center gap-unit-sm">
+            <p class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface">
+              {displayName}
+            </p>
+            {
+              profile.availabilityStatus.enabled && (
+                <Chip variant="status" tone={profile.availabilityStatus.tone}>
+                  {profile.availabilityStatus.label}
+                </Chip>
+              )
+            }
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            {profile.role}
+          </p>
+          {
+            profile.licenseInfo && (
+              <p class="font-mono text-label-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {profile.licenseInfo}
+              </p>
+            )
+          }
+        </div>
+      </div>
+
+      {/* Editorial Narrative */}
+      <article class="max-w-[680px]">
+        {
+          aboutPage.overline && (
+            <p class="font-label text-label-sm uppercase tracking-widest text-light-primary dark:text-dark-primary mb-unit-sm">
+              {aboutPage.overline}
+            </p>
+          )
+        }
+
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg font-bold text-light-tertiary dark:text-dark-on-surface">
+          {aboutPage.headline}
+        </h1>
+
+        <p class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface mt-unit-md">
+          {aboutPage.lead}
+        </p>
+
+        <div class="mt-unit-lg space-y-unit-md font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {aboutPage.narrative.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        {
+          aboutPage.ctaButtons.length > 0 && (
+            <div class="flex flex-wrap items-center gap-unit-sm mt-unit-lg">
+              {aboutPage.ctaButtons.map((btn) => (
+                <Button config={btn} />
+              ))}
+            </div>
+          )
+        }
+
+        <div class="mt-unit-lg pt-unit-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <SocialLinks placement="about" />
+        </div>
+      </article>
+
+      {/* Therapeutic Modalities / Approaches */}
+      {
+        aboutPage.approachesSection.enabled && aboutPage.approachesSection.items.length > 0 && (
+          <section class="pt-section-sm mt-section-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <SectionHeader
+              title={aboutPage.approachesSection.title}
+              description={aboutPage.approachesSection.description}
+            />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-unit-md mt-unit-lg">
+              {aboutPage.approachesSection.items.map((modality) => (
+                <Card variant="default" as="article" class="flex flex-col justify-between h-full">
+                  <div>
+                    <h3 class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface">
+                      {modality.title}
+                    </h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-sm">
+                      {modality.description}
+                    </p>
+                  </div>
+
+                  {modality.tags.length > 0 && (
+                    <div class="flex flex-wrap gap-unit-xs mt-unit-md pt-unit-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                      {modality.tags.map((tag) => (
+                        <Chip as="span" variant="filter">
+                          {tag}
+                        </Chip>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {/* Academic Background */}
+      {
+        aboutPage.educationSection.enabled && educationItems.length > 0 && (
+          <CredentialList
+            title={aboutPage.educationSection.title}
+            icon="school"
+            items={educationItems}
+          />
+        )
+      }
+
+      {/* Licensure & Clinical Affiliations */}
+      {
+        aboutPage.credentialsSection.enabled && credentialItems.length > 0 && (
+          <CredentialList
+            title={aboutPage.credentialsSection.title}
+            icon="verified"
+            items={credentialItems}
+          />
+        )
+      }
+
+      {/* Selected Publications & Lectures */}
+      {
+        aboutPage.publicationsSection.enabled && publicationItems.length > 0 && (
+          <CredentialList
+            title={aboutPage.publicationsSection.title}
+            icon="menu_book"
+            items={publicationItems}
+          />
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

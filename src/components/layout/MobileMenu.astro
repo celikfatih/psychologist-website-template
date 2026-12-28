@@ -1,0 +1,73 @@
+---
+import { getNavigationConfig } from '@lib/config';
+import Button from '@components/ui/Button.astro';
+
+export interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const navigation = getNavigationConfig();
+
+const normalizePath = (p: string) =>
+  p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p;
+
+const navLinks = navigation.header.links.filter((link) => link.enabled !== false);
+---
+
+<div
+  id="mobile-menu"
+  data-mobile-menu
+  hidden
+  class="md:hidden border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface rounded-none"
+>
+  <nav
+    aria-label="Mobile navigation"
+    class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md py-unit-md flex flex-col gap-unit-sm"
+  >
+    <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-b border-light-outline-variant dark:border-dark-outline-variant">
+      {
+        navLinks.map((link) => {
+          const isHashLink = link.href.includes('#');
+          const linkPath = normalizePath(link.href);
+          const isExactMatch = !isHashLink && linkPath === currentPath;
+          const isSectionActive =
+            isExactMatch ||
+            (!isHashLink && linkPath !== '/' && currentPath.startsWith(`${linkPath}/`));
+
+          return (
+            <li>
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                aria-current={isExactMatch ? 'page' : undefined}
+                data-mobile-nav-link
+                class:list={[
+                  'block py-unit-sm font-label text-body-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary',
+                  isSectionActive
+                    ? 'font-semibold text-light-on-surface dark:text-dark-on-surface'
+                    : 'font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface',
+                ]}
+              >
+                {link.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    {
+      navigation.header.ctaButton.enabled !== false && (
+        <div class="pt-unit-xs">
+          <Button
+            config={navigation.header.ctaButton}
+            fullWidth={true}
+            data-mobile-nav-link
+          />
+        </div>
+      )
+    }
+  </nav>
+</div>

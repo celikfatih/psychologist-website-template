@@ -1,0 +1,43 @@
+---
+export interface Props {
+  variant?: 'default' | 'elevated' | 'action' | 'interactive';
+  as?: 'article' | 'div' | 'section' | 'aside' | 'a';
+  href?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  variant = 'default',
+  as,
+  href,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const Tag = as ?? (href ? 'a' : 'div');
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  default:
+    'bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-unit-lg rounded-none',
+  elevated:
+    'bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-border-medium dark:border-dark-border-medium p-unit-lg rounded-none',
+  action:
+    'bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-border-medium dark:hover:border-dark-border-medium p-unit-lg rounded-none transition-colors duration-state-change',
+  interactive:
+    'bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low p-unit-lg rounded-none transition-colors duration-state-change',
+};
+
+const linkFocusClasses =
+  Tag === 'a'
+    ? 'block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface'
+    : '';
+---
+
+<Tag
+  href={Tag === 'a' ? href : undefined}
+  class:list={[variantClasses[variant], linkFocusClasses, className]}
+  {...rest}
+>
+  <slot />
+</Tag>

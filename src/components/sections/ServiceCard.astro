@@ -1,0 +1,65 @@
+---
+import { getBookingConfig } from '@lib/config';
+import type { BookingConfig } from '@lib/config/schema';
+import Card from '@components/ui/Card.astro';
+import Button from '@components/ui/Button.astro';
+
+type SessionConfig = BookingConfig['sessions'][number];
+
+interface Props {
+  session: SessionConfig;
+  currencySymbol?: string;
+  href?: string;
+  external?: boolean;
+  buttonLabel?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const {
+  session,
+  currencySymbol,
+  href,
+  external = false,
+  buttonLabel,
+  headingLevel = 'h3',
+} = Astro.props;
+
+const HeadingTag = headingLevel;
+
+const resolvedCurrency = currencySymbol ?? getBookingConfig().currencySymbol;
+const resolvedHref = href ?? `/booking?session=${encodeURIComponent(session.id)}`;
+const resolvedButtonLabel = buttonLabel ?? session.buttonLabel ?? 'Select Session';
+---
+
+<Card variant="action" as="article" class="flex flex-col justify-between h-full">
+  <div>
+    <div class="flex items-baseline justify-between gap-unit-sm pb-unit-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        {session.duration} · {session.format}
+      </span>
+      <span class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface shrink-0">
+        {resolvedCurrency}{session.price}
+      </span>
+    </div>
+
+    <HeadingTag class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface mt-unit-md">
+      {session.title}
+    </HeadingTag>
+
+    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-sm">
+      {session.description}
+    </p>
+  </div>
+
+  <div class="mt-unit-lg pt-unit-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+    <Button
+      label={resolvedButtonLabel}
+      href={resolvedHref}
+      external={external}
+      variant="secondary"
+      size="sm"
+      fullWidth={true}
+      icon={external ? 'open_in_new' : 'arrow_forward'}
+    />
+  </div>
+</Card>

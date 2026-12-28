@@ -1,0 +1,147 @@
+# ==============================================================================
+# Psychologist Profile, Bio & About Page Credentials
+# ==============================================================================
+# Powers author bylines across the blog, the homepage hero portrait/status,
+# and the complete /about page (biography, modalities, degrees, licensure, and
+# selected publications).
+
+# Practitioner's display name and post-nominal degree/credential suffix
+name: "Dr. Elena Rostova"
+credentialsSuffix: "Psy.D."
+
+# Clinical title and active state/national license identifiers
+role: "Licensed Clinical Psychologist"
+licenseInfo: "California PSY31842 · New York 024918"
+
+# Practice availability badge shown on the homepage hero and /about page
+# Tone options: "success" (green) | "warning" (amber, e.g. Waitlist) | "error" (red, e.g. Practice Full)
+availabilityStatus:
+  enabled: true
+  label: "Accepting New Clients"
+  tone: "success"
+
+# Path to your portrait image under public/ (rendered in a circular avatar frame)
+avatar: "/images/portrait-placeholder.svg"
+
+# Concise 1–2 sentence bio displayed at the bottom of every published essay
+shortBio: "Dr. Elena Rostova is a licensed clinical psychologist practicing contemplative and psychodynamic psychotherapy in San Francisco and via secure telehealth across California and New York."
+
+# Full /about page content and toggleable credential sections
+aboutPage:
+  overline: "Biography & Clinical Background"
+  headline: "A calm, unhurried space for honest self-inquiry"
+  lead: "For over twelve years, I have worked alongside adults and couples navigating anxiety, grief, creative blocks, and quiet questions of meaning."
+
+  # Main biographical narrative paragraphs (rendered at optimal 680px reading measure)
+  narrative:
+    - "Many of the people who come to my office appear capable and composed from the outside, yet carry a persistent sense of exhaustion, self-doubt, or distance in their closest relationships. Psychotherapy offers a rare pause from daily performance—a steady weekly hour to notice what you actually feel before rushing to solve or explain it away."
+    - "My clinical training bridges contemporary psychodynamic therapy with contemplative psychology and emotion-focused work. Rather than offering generic worksheets or quick prescriptions, we pay close attention to recurring patterns in how you relate to yourself and others, gently tracing where old protective habits may have outgrown their usefulness."
+    - "Before opening my independent practice in San Francisco, I completed postdoctoral training in hospital and university counseling settings, where I worked extensively with physicians, researchers, writers, and partners moving through major life transitions. I remain committed to rigorous, compassionate care that respects both empirical research and the singularity of each person's inner life."
+
+  # Action buttons displayed below the biographical narrative
+  ctaButtons:
+    - label: "Schedule Consultation"
+      href: "/booking?session=initial"
+      variant: "primary"
+      size: "md"
+      icon: "calendar_today"
+      external: false
+      enabled: true
+    - label: "Read Clinical Essays"
+      href: "/blog"
+      variant: "secondary"
+      size: "md"
+      external: false
+      enabled: true
+
+  # Section 1: Therapeutic Modalities (2-column bordered cards)
+  approachesSection:
+    enabled: true
+    title: "Therapeutic Modalities"
+    description: "Clinical work is shaped around each person's history and pace, drawing from four grounded traditions."
+    items:
+      - title: "Relational Psychodynamic Therapy"
+        description: "Examines how early attachments and unspoken expectations quietly shape present-day relationships, self-worth, and emotional life."
+        tags:
+          - "Depth-Oriented"
+          - "Attachment"
+          - "Long-Term Change"
+      - title: "Contemplative & Mindfulness-Informed Practice"
+        description: "Cultivates non-judgmental attention toward thoughts and bodily tension, creating room to respond deliberately rather than react out of habit."
+        tags:
+          - "Present Awareness"
+          - "Somatic Grounding"
+          - "Equanimity"
+      - title: "Acceptance & Commitment Therapy (ACT)"
+        description: "Helps untangle painful rumination and clarify personal values so you can take meaningful steps even in seasons of uncertainty."
+        tags:
+          - "Values Clarity"
+          - "Cognitive Flexibility"
+          - "Anxiety"
+      - title: "Emotionally Focused Couples Therapy (EFT)"
+        description: "Guides partners out of repetitive defensive cycles toward clearer listening, emotional safety, and renewed connection."
+        tags:
+          - "Couples Dialogue"
+          - "Repair"
+          - "Communication"
+
+  # Section 2: Academic Background
+  educationSection:
+    enabled: true
+    title: "Academic Background"
+    items:
+      - degree: "Doctor of Psychology (Psy.D.) in Clinical Psychology"
+        institution: "Wright Institute / University Clinical Consortium, Berkeley"
+        period: "2009 – 2014"
+        details: "APA-accredited doctoral program; dissertation on contemplative attention and affect regulation in adult psychotherapy."
+      - degree: "Postdoctoral Clinical Fellowship in Adult & Couples Psychotherapy"
+        institution: "UCSF Langley Porter Psychiatric Hospital & Clinics"
+        period: "2014 – 2015"
+        details: "Advanced clinical supervision in brief dynamic therapy, grief, and relational transitions."
+      - degree: "Bachelor of Arts (B.A.) in Psychology & Philosophy"
+        institution: "Columbia University"
+        period: "2004 – 2008"
+        details: "Graduated magna cum laude with departmental honors."
+
+  # Section 3: Licensure & Clinical Affiliations
+  credentialsSection:
+    enabled: true
+    title: "Licensure & Clinical Affiliations"
+    items:
+      - title: "Licensed Psychologist — State of California"
+        organization: "California Board of Psychology"
+        identifier: "License #PSY31842"
+        status: "Active"
+      - title: "Licensed Psychologist — State of New York"
+        organization: "New York State Education Department, Office of the Professions"
+        identifier: "License #024918"
+        status: "Active"
+      - title: "Member, Division 39 (Society for Psychoanalysis and Psychoanalytic Psychology)"
+        organization: "American Psychological Association (APA)"
+        identifier: "Clinical Member"
+        status: "Current"
+      - title: "Certified Telehealth Clinical Provider"
+        organization: "HIPAA-Compliant Cross-Jurisdictional Practice (CA & NY)"
+        identifier: "Annual Continuing Education Verified"
+        status: "Verified"
+
+  # Section 4: Selected Publications & Lectures
+  publicationsSection:
+    enabled: true
+    title: "Selected Publications & Lectures"
+    items:
+      - title: "Quiet Attention in the Clinical Hour: Pacing, Silence, and Therapeutic Presence"
+        venue: "Journal of Contemplative Psychotherapy"
+        year: "2024"
+        url: "https://example-psychology.com/blog/on-quiet-attention"
+        buttonLabel: "Read Paper"
+      - title: "Navigating Ambiguous Transitions in Midlife Partnership"
+        venue: "Northern California Society for Psychoanalytic Psychology — Invited Lecture"
+        year: "2023"
+        url: "https://example-psychology.com/blog"
+        buttonLabel: "View Notes"
+      - title: "Beyond Burnout: Perfectionism and Self-Compassion Among High-Responsibility Professionals"
+        venue: "Pacific Clinical Grand Rounds Symposium"
+        year: "2021"
+        url: "https://example-psychology.com/blog"
+        buttonLabel: "Read Summary"

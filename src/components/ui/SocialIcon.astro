@@ -1,0 +1,200 @@
+---
+export type SocialPlatform = 'linkedin' | 'instagram' | 'x' | 'youtube' | 'substack' | 'spotify' | 'researchgate' | 'orcid' | 'whatsapp' | 'email' | 'website' | 'copy';
+
+export interface Props {
+  platform: SocialPlatform | string;
+  size?: number;
+  class?: string;
+}
+
+const { platform, size = 18, class: className = '' } = Astro.props;
+---
+
+{platform === 'linkedin' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68Z" />
+  </svg>
+)}
+
+{platform === 'instagram' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <rect x="3" y="3" width="18" height="18" rx="4" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+  </svg>
+)}
+
+{platform === 'x' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+  </svg>
+)}
+
+{platform === 'youtube' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81ZM9.55 15.57V8.43L15.82 12l-6.27 3.57Z" />
+  </svg>
+)}
+
+{platform === 'substack' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M22.54 6.24H1.46V8.4h21.08V6.24ZM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46ZM22.54 0H1.46v2.84h21.08V0Z" />
+  </svg>
+)}
+
+{platform === 'spotify' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.5 17.3a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 0 1-.33-1.46c4.57-1.04 8.5-.59 11.66 1.34a.75.75 0 0 1 .25 1.03Zm1.47-3.26a.94.94 0 0 1-1.29.31c-3.22-1.98-8.14-2.55-11.96-1.39a.94.94 0 1 1-.54-1.8c4.36-1.32 9.78-.68 13.48 1.59a.94.94 0 0 1 .31 1.29Zm.13-3.4C15.23 8.34 8.85 8.13 5.16 9.25a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.29-1.04 15.74 1.6a1.12 1.12 0 0 1-1.15 1.94Z" />
+  </svg>
+)}
+
+{platform === 'researchgate' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M19.586 0c-.818 0-1.508.19-2.073.565-.563.377-.97.936-1.213 1.68a3.193 3.193 0 0 0-.112.437 8.365 8.365 0 0 0-.078.53 9 9 0 0 0-.05.727c-.01.282-.013.621-.013 1.016a31.12 31.12 0 0 0 .014 1.017 9 9 0 0 0 .05.727 7.946 7.946 0 0 0 .078.53h-.005a3.334 3.334 0 0 0 .113.438c.245.743.65 1.303 1.214 1.68.565.376 1.256.564 2.075.564.8 0 1.536-.213 2.105-.603.57-.39.94-.916 1.175-1.65.076-.235.135-.558.177-.93a10.9 10.9 0 0 0 .043-1.207v-.82h-3.595v1.428h1.945c-.02.418-.074.73-.162.93a1.31 1.31 0 0 1-.536.63c-.252.15-.564.225-.935.225-.508 0-.908-.138-1.2-.413-.29-.276-.48-.658-.567-1.148a10.35 10.35 0 0 1-.074-1.367c0-.535.025-.996.074-1.384.088-.49.277-.872.568-1.148.29-.276.69-.413 1.198-.413.462 0 .836.122 1.12.368.285.245.475.603.57 1.073l1.644-.353c-.182-.855-.575-1.508-1.18-1.957C21.318.225 20.533 0 19.586 0ZM2.25 5.45v1.3h1.68v14.5H2.25v1.3h6.35v-1.3H6.72v-6.18h2.06l3.94 7.48h2.63v-1.3h-1.24l-3.5-6.52c1.18-.28 2.11-.83 2.78-1.65.67-.82 1.01-1.83 1.01-3.03 0-1.48-.51-2.62-1.53-3.41-1.02-.79-2.48-1.19-4.38-1.19H2.25Zm4.47 1.5h1.65c1.24 0 2.17.27 2.8.81.62.54.93 1.33.93 2.38 0 1.07-.32 1.88-.97 2.44-.65.56-1.6.84-2.85.84H6.72V6.95Z" />
+  </svg>
+)}
+
+{platform === 'orcid' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0ZM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947Zm-.722 3.038h1.444v10.041H6.647V7.416Zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416Zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222Z" />
+  </svg>
+)}
+
+{platform === 'whatsapp' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <path d="M12.03 2c-5.52 0-10 4.48-10 10a9.96 9.96 0 0 0 1.45 5.19L2 22l4.95-1.3A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.48 10-10s-4.48-10-10-10Zm5.82 14.12c-.24.68-1.41 1.31-1.95 1.39-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.14-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.45.27-.29.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.93-1.15.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39Z" />
+  </svg>
+)}
+
+{platform === 'email' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <rect x="2.5" y="4.5" width="19" height="15" />
+    <path d="m3 5.5 9 7 9-7" />
+  </svg>
+)}
+
+{platform === 'copy' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <rect x="8.5" y="8.5" width="12" height="12" />
+    <path d="M15.5 8.5V3.5h-12v12h5" />
+  </svg>
+)}
+
+{!['linkedin', 'instagram', 'x', 'youtube', 'substack', 'spotify', 'researchgate', 'orcid', 'whatsapp', 'email', 'copy'].includes(platform) && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    aria-hidden="true"
+    class:list={['shrink-0', className]}
+  >
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M2.5 12h19M12 2.5c2.6 2.6 4 5.9 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-5.9-4-9.5s1.4-6.9 4-9.5Z" />
+  </svg>
+)}

@@ -1,0 +1,84 @@
+---
+import { getHomeConfig, getBookingConfig } from '@lib/config';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import Chip from '@components/ui/Chip.astro';
+import Card from '@components/ui/Card.astro';
+import Button from '@components/ui/Button.astro';
+import ServiceCard from './ServiceCard.astro';
+
+const { portfolio } = getHomeConfig();
+const booking = getBookingConfig();
+---
+
+<section id="portfolio" aria-labelledby="portfolio-heading" class="py-section-sm md:py-section-md lg:py-section-lg">
+  <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+    <SectionHeader
+      id="portfolio-heading"
+      overline={portfolio.overline}
+      title={portfolio.headline}
+      description={portfolio.description}
+    />
+
+    {
+      portfolio.specialties.length > 0 && (
+        <div class="flex flex-wrap items-center gap-unit-xs mt-unit-md" aria-label="Clinical specialties">
+          {portfolio.specialties.map((specialty) => (
+            <Chip
+              as="span"
+              variant={specialty.icon ? 'with-icon' : 'filter'}
+              icon={specialty.icon}
+            >
+              {specialty.label}
+            </Chip>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      portfolio.showSessionCards && booking.sessions.length > 0 && (
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-unit-md mt-unit-lg">
+          {booking.sessions.map((session) => (
+            <ServiceCard
+              session={session}
+              currencySymbol={booking.currencySymbol}
+              href={`/booking?session=${encodeURIComponent(session.id)}`}
+            />
+          ))}
+        </div>
+      )
+    }
+
+    {
+      portfolio.featuredWorks.enabled && portfolio.featuredWorks.items.length > 0 && (
+        <div class="mt-unit-xl pt-unit-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <h3 class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface mb-unit-md">
+            {portfolio.featuredWorks.title}
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-unit-md">
+            {portfolio.featuredWorks.items.map((work) => (
+              <Card variant="default" as="article" class="flex flex-col justify-between h-full">
+                <div>
+                  <p class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-dark-primary">
+                    {work.meta}
+                  </p>
+                  <h4 class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface mt-unit-xs">
+                    {work.title}
+                  </h4>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-sm">
+                    {work.description}
+                  </p>
+                </div>
+                {work.button && (
+                  <div class="mt-unit-md">
+                    <Button config={work.button} />
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>

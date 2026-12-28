@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Dr. Elena Rostova">
+  <rect width="64" height="64" fill="#FAFAF9" />
+  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#D6D3D1" stroke-width="2" />
+  <line x1="16" y1="48" x2="48" y2="48" stroke="#78716C" stroke-width="2" />
+  <text
+    x="32"
+    y="39"
+    text-anchor="middle"
+    font-family="Georgia, 'Libre Baskerville', serif"
+    font-size="28"
+    font-weight="700"
+    fill="#1C1917"
+  >R</text>
+</svg>

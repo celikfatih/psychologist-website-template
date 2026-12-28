@@ -1,0 +1,54 @@
+---
+export interface Props {
+  overline?: string;
+  title: string;
+  description?: string;
+  id?: string;
+  hasDivider?: boolean;
+  class?: string;
+}
+
+const {
+  overline,
+  title,
+  description,
+  id,
+  hasDivider = false,
+  class: className = '',
+} = Astro.props;
+
+const hasAction = Astro.slots.has('action');
+---
+
+<div
+  class:list={[
+    'flex flex-col sm:flex-row sm:items-end sm:justify-between gap-unit-md',
+    hasDivider && 'pb-unit-md border-b border-light-outline-variant dark:border-dark-outline-variant',
+    className,
+  ]}
+>
+  <div class="max-w-[680px]">
+    {overline && (
+      <p class="font-label text-label-sm uppercase tracking-[0.08em] text-light-primary dark:text-dark-primary mb-unit-sm">
+        {overline}
+      </p>
+    )}
+    <h2
+      id={id}
+      class="font-headline text-headline-lg font-bold text-light-tertiary dark:text-dark-on-surface"
+    >
+      {title}
+    </h2>
+    {description && (
+      <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-[680px] mt-unit-sm">
+        {description}
+      </p>
+    )}
+  </div>
+
+  {hasAction && (
+    <div class="shrink-0">
+      <slot name="action" />
+    </div>
+  )}
+</div>

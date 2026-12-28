@@ -1,0 +1,36 @@
+---
+import { getUiConfig } from '@lib/config';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/ui/Button.astro';
+
+const ui = getUiConfig();
+---
+
+<BaseLayout title={ui.notFoundTitle} description={ui.notFoundDescription} noindex={true}>
+  <section class="py-section-md md:py-section-lg">
+    <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+      <div class="max-w-[680px]">
+        <p class="font-label text-label-sm uppercase tracking-widest text-light-primary dark:text-dark-primary mb-unit-sm">
+          {ui.notFoundOverline}
+        </p>
+
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg font-bold text-light-tertiary dark:text-dark-on-surface">
+          {ui.notFoundTitle}
+        </h1>
+
+        <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-md">
+          {ui.notFoundDescription}
+        </p>
+
+        <div class="mt-unit-lg pt-unit-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <Button
+            label={ui.notFoundButtonLabel}
+            href="/"
+            variant="primary"
+            icon="arrow_back"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

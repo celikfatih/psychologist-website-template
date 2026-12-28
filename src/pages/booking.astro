@@ -1,0 +1,49 @@
+---
+import { getBookingConfig, getUiConfig } from '@lib/config';
+import { buildBookingPageGraph } from '@lib/seo/jsonld';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Icon from '@components/ui/Icon.astro';
+import Button from '@components/ui/Button.astro';
+import BookingWidget from '@components/sections/BookingWidget.astro';
+
+const booking = getBookingConfig();
+const ui = getUiConfig();
+const jsonLd = buildBookingPageGraph();
+---
+
+<BaseLayout title={booking.pageTitle} description={booking.pageDescription} jsonLd={jsonLd}>
+  <div class="py-section-sm md:py-section-md lg:py-section-lg">
+    <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl">
+      <div class="max-w-[680px] mb-unit-xl">
+        <a
+          href="/"
+          class="inline-flex items-center gap-unit-xs font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change mb-unit-md"
+        >
+          <Icon name="arrow_back" class="text-[18px]" />
+          <span>{ui.backToHome}</span>
+        </a>
+
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg font-bold text-light-tertiary dark:text-dark-on-surface">
+          {booking.pageTitle}
+        </h1>
+
+        <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-sm">
+          {booking.pageDescription}
+        </p>
+      </div>
+
+      {
+        booking.enabled ? (
+          <BookingWidget />
+        ) : (
+          <div class="p-unit-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low rounded-none max-w-[680px]">
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-unit-md">
+              Online scheduling is temporarily unavailable. Please reach out directly for appointment inquiries.
+            </p>
+            <Button label="Contact Practice" href="/#contact" variant="primary" />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

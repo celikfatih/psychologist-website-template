@@ -1,0 +1,189 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { getSiteConfig, getProfileConfig, getUiConfig } from '@lib/config';
+import {
+  getPublishedPosts,
+  getEntrySlug,
+  calculateReadingTime,
+} from '@lib/utils/content';
+import { formatDate } from '@lib/utils/date';
+import { buildBlogPostingGraph } from '@lib/seo/jsonld';
+import ProseLayout from '@layouts/ProseLayout.astro';
+import ShareButtons from '@components/ui/ShareButtons.astro';
+import Card from '@components/ui/Card.astro';
+import Button from '@components/ui/Button.astro';
+import Chip from '@components/ui/Chip.astro';
+import Icon from '@components/ui/Icon.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: getEntrySlug(post) },
+    props: {
+      post,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  prevPost: CollectionEntry<'blog'> | null;
+  nextPost: CollectionEntry<'blog'> | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const site = getSiteConfig();
+const profile = getProfileConfig();
+const ui = getUiConfig();
+
+const slug = getEntrySlug(post);
+const canonicalUrl = new URL(`/blog/${slug}`, site.siteUrl).toString();
+const formattedDate = formatDate(post.data.pubDate, site.locale);
+const readingMinutes =
+  post.data.readingTimeMinutes ?? calculateReadingTime(post.body);
+const metaText = `${formattedDate} · ${readingMinutes} ${ui.minRead}`;
+
+const authorDisplayName = profile.credentialsSuffix
+  ? `${profile.name}, ${profile.credentialsSuffix}`
+  : profile.name;
+
+const jsonLd = buildBlogPostingGraph({
+  title: post.data.title,
+  description: post.data.description,
+  slug,
+  pubDate: post.data.pubDate,
+  updatedDate: post.data.updatedDate,
+  category: post.data.category,
+  tags: post.data.tags,
+  body: post.body,
+  ogImage: post.data.ogImage,
+});
+
+const articleMeta = {
+  publishedTime: post.data.pubDate.toISOString(),
+  modifiedTime: post.data.updatedDate?.toISOString(),
+  section: post.data.category,
+  tags: post.data.tags,
+  authorName: authorDisplayName,
+};
+---
+
+<ProseLayout
+  title={post.data.title}
+  description={post.data.description}
+  overline={post.data.category}
+  metaText={metaText}
+  ogImage={post.data.ogImage}
+  canonicalUrl={canonicalUrl}
+  noindex={post.data.noindex}
+  jsonLd={jsonLd}
+  articleMeta={articleMeta}
+  showBackLink={true}
+  backHref="/blog"
+  backLabel={ui.backToHome}
+  headings={headings}
+  showTableOfContents={false}
+>
+  <Content />
+
+  <div slot="after-prose" class="mt-unit-xl">
+    {
+      post.data.tags.length > 0 && (
+        <div class="flex flex-wrap items-center gap-unit-xs mb-unit-lg">
+          {post.data.tags.map((tag) => (
+            <Chip as="span" variant="filter">
+              #{tag}
+            </Chip>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="py-unit-md border-y border-light-outline-variant dark:border-dark-outline-variant">
+      <ShareButtons title={post.data.title} url={canonicalUrl} />
+    </div>
+
+    {/* Author Bio Card */}
+    <Card variant="elevated" as="aside" class="mt-unit-xl">
+      <div class="flex flex-col sm:flex-row sm:items-start gap-unit-md">
+        <img
+          src={profile.avatar}
+          alt={authorDisplayName}
+          width="64"
+          height="64"
+          decoding="async"
+          loading="lazy"
+          class="w-16 h-16 rounded-full object-cover border border-light-border-medium dark:border-dark-border-medium bg-light-surface dark:bg-dark-surface shrink-0"
+        />
+        <div class="flex-1">
+          <p class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-primary">
+            {ui.authorBylinePrefix}
+          </p>
+          <p class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface mt-0.5">
+            {authorDisplayName}
+          </p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-xs">
+            {profile.shortBio}
+          </p>
+          <div class="mt-unit-md">
+            <Button
+              label="Book a Session"
+              href="/booking"
+              variant="secondary"
+              size="sm"
+              icon="arrow_forward"
+            />
+          </div>
+        </div>
+      </div>
+    </Card>
+
+    {/* Previous / Next Essay Navigation */}
+    {
+      (prevPost || nextPost) && (
+        <nav
+          aria-label="Essay pagination"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-unit-md mt-unit-xl pt-unit-lg border-t border-light-outline-variant dark:border-dark-outline-variant"
+        >
+          <div>
+            {prevPost && (
+              <a
+                href={`/blog/${getEntrySlug(prevPost)}`}
+                class="group block p-unit-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low rounded-none transition-colors duration-state-change h-full"
+              >
+                <span class="inline-flex items-center gap-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <Icon name="arrow_back" class="text-[14px]" />
+                  <span>{ui.previousEssay}</span>
+                </span>
+                <p class="font-headline text-body-md text-light-tertiary dark:text-dark-on-surface group-hover:text-light-primary dark:group-hover:text-dark-primary mt-unit-xs transition-colors duration-state-change">
+                  {prevPost.data.title}
+                </p>
+              </a>
+            )}
+          </div>
+
+          <div>
+            {nextPost && (
+              <a
+                href={`/blog/${getEntrySlug(nextPost)}`}
+                class="group block p-unit-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low rounded-none transition-colors duration-state-change text-left sm:text-right h-full"
+              >
+                <span class="inline-flex items-center sm:justify-end gap-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span>{ui.nextEssay}</span>
+                  <Icon name="arrow_forward" class="text-[14px]" />
+                </span>
+                <p class="font-headline text-body-md text-light-tertiary dark:text-dark-on-surface group-hover:text-light-primary dark:group-hover:text-dark-primary mt-unit-xs transition-colors duration-state-change">
+                  {nextPost.data.title}
+                </p>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </div>
+</ProseLayout>

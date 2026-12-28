@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Dr. Elena Rostova editorial portrait silhouette">
+  <!-- Warm stone studio backdrop -->
+  <rect width="320" height="320" fill="#EFEDEB" />
+  <circle cx="160" cy="160" r="144" fill="#F5F5F4" stroke="#D6D3D1" stroke-width="1.5" />
+
+  <!-- Subtle architectural backdrop lines -->
+  <line x1="56" y1="96" x2="264" y2="96" stroke="#E7E5E4" stroke-width="1" />
+  <line x1="224" y1="56" x2="224" y2="264" stroke="#E7E5E4" stroke-width="1" />
+
+  <!-- Editorial shoulders & blazer silhouette -->
+  <path
+    d="M58 304 C66 238, 108 210, 160 210 C212 210, 254 238, 262 304 Z"
+    fill="#57534E"
+  />
+  <!-- Lapel collar geometry -->
+  <polygon points="160,210 132,216 154,268 160,256" fill="#78716C" />
+  <polygon points="160,210 188,216 166,268 160,256" fill="#78716C" />
+  <polygon points="146,214 174,214 160,258" fill="#FAFAF9" />
+
+  <!-- Neck & minimal portrait silhouette -->
+  <rect x="145" y="176" width="30" height="40" fill="#A8A29E" />
+  <!-- Hair / chignon silhouette -->
+  <circle cx="160" cy="110" r="46" fill="#44403C" />
+  <circle cx="196" cy="116" r="16" fill="#44403C" />
+  <!-- Face contour -->
+  <ellipse cx="160" cy="136" rx="37" ry="45" fill="#D6D3D1" />
+  <!-- Minimal side-swept hair framing -->
+  <path
+    d="M123 128 C126 96, 152 84, 184 92 C194 95, 198 108, 197 124 C184 108, 164 104, 142 110 C132 113, 125 120, 123 128 Z"
+    fill="#44403C"
+  />
+  <!-- Subtle contemplative eye/brow lines -->
+  <path d="M142 132 Q148 129 154 132" fill="none" stroke="#57534E" stroke-width="1.75" />
+  <path d="M166 132 Q172 129 178 132" fill="none" stroke="#57534E" stroke-width="1.75" />
+  <line x1="160" y1="134" x2="158" y2="149" stroke="#78716C" stroke-width="1.25" />
+  <path d="M152 160 Q160 164 168 160" fill="none" stroke="#78716C" stroke-width="1.5" />
+</svg>

@@ -1,0 +1,79 @@
+---
+import { getSiteConfig, getNavigationConfig } from '@lib/config';
+import SocialLinks from '@components/ui/SocialLinks.astro';
+
+const site = getSiteConfig();
+const navigation = getNavigationConfig();
+
+const footerLinks = navigation.footer.links.filter((link) => link.enabled !== false);
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+  <div class="max-w-5xl mx-auto px-unit-sm sm:px-unit-md lg:px-unit-xl py-section-sm">
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-unit-lg">
+      <div class="max-w-md">
+        <a
+          href="/"
+          class="font-headline text-[18px] font-bold text-light-tertiary dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change"
+        >
+          {site.brandName}
+        </a>
+        {
+          site.tagline && (
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-xs">
+              {site.tagline}
+            </p>
+          )
+        }
+      </div>
+
+      {
+        navigation.footer.showSocialLinks && (
+          <div class="shrink-0">
+            <SocialLinks placement="footer" variant="icon" />
+          </div>
+        )
+      }
+    </div>
+
+    {
+      footerLinks.length > 0 && (
+        <nav aria-label="Footer navigation" class="mt-unit-lg">
+          <ul class="flex flex-wrap items-center gap-x-unit-md gap-y-unit-xs">
+            {footerLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  class="inline-block py-1.5 font-label text-label-md font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    {
+      site.crisisDisclaimer.enabled && site.crisisDisclaimer.text && (
+        <div
+          role="note"
+          class="mt-unit-lg p-unit-md rounded-none bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-body text-[13px] leading-[1.6] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+        >
+          {site.crisisDisclaimer.text}
+        </div>
+      )
+    }
+
+    <div class="mt-unit-lg pt-unit-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row sm:items-center sm:justify-between gap-unit-xs font-body text-[13px] leading-[1.5] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <p>
+        © {currentYear} {site.brandName}.
+        {site.copyrightNotice && <span> {site.copyrightNotice}</span>}
+      </p>
+    </div>
+  </div>
+</footer>

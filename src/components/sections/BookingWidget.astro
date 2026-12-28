@@ -1,0 +1,845 @@
+---
+import { getBookingConfig, getSiteConfig, getUiConfig } from '@lib/config';
+import Card from '@components/ui/Card.astro';
+import InputField from '@components/ui/InputField.astro';
+import Icon from '@components/ui/Icon.astro';
+import ServiceCard from './ServiceCard.astro';
+
+const booking = getBookingConfig();
+const site = getSiteConfig();
+const ui = getUiConfig();
+
+const defaultSession =
+  booking.sessions.find((s) => s.id === booking.defaultSessionId) ?? booking.sessions[0];
+
+// Generate localized short weekday names (Sunday = 0 .. Saturday = 6)
+const weekdayFormatter = new Intl.DateTimeFormat(site.locale, { weekday: 'short' });
+const weekdayHeaders = Array.from({ length: 7 }, (_, dayIndex) => {
+  // 2024-01-07 is a Sunday
+  const refDate = new Date(2024, 0, 7 + dayIndex);
+  return weekdayFormatter.format(refDate);
+});
+
+const isNetlify = booking.checkout.formProvider === 'netlify';
+const isFormspree = booking.checkout.formProvider === 'formspree';
+const formAction =
+  isFormspree && booking.checkout.actionUrl ? booking.checkout.actionUrl : undefined;
+
+const clientPayload = JSON.stringify({
+  locale: site.locale,
+  currencySymbol: booking.currencySymbol,
+  timezoneLabel: booking.timezoneLabel,
+  defaultSessionId: defaultSession.id,
+  sessions: booking.sessions,
+  availability: booking.availability,
+  checkout: {
+    formProvider: booking.checkout.formProvider,
+    confirmButtonPrefix: booking.checkout.confirmButtonPrefix,
+    externalUrl: booking.externalUrl ?? '',
+  },
+});
+---
+
+{
+  booking.mode === 'external_embed' ? (
+    <div class="border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface rounded-none">
+      {booking.externalUrl ? (
+        <iframe
+          src={booking.externalUrl}
+          title={booking.pageTitle}
+          class="w-full min-h-[720px] border-0 rounded-none"
+          loading="lazy"
+        />
+      ) : (
+        <div class="p-unit-xl text-center">
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            External scheduling URL is not configured in <code class="font-mono text-mono-sm">src/data/booking.yaml</code>.
+          </p>
+        </div>
+      )}
+    </div>
+  ) : booking.mode === 'external_link' ? (
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-unit-md">
+      {booking.sessions.map((session) => (
+        <ServiceCard
+          session={session}
+          currencySymbol={booking.currencySymbol}
+          href={session.paymentUrl || booking.externalUrl || '#'}
+          external={true}
+          headingLevel="h2"
+        />
+      ))}
+    </div>
+  ) : (
+    <div
+      id="booking-widget"
+      data-booking-config={clientPayload}
+      class="grid grid-cols-1 lg:grid-cols-12 gap-unit-xl items-start"
+    >
+      {/* Left Column: Step 1 & Step 2 */}
+      <div class="lg:col-span-7 flex flex-col">
+        {/* Step 1: Select Session Type */}
+        <section aria-labelledby="booking-step-1-heading">
+          <div class="flex flex-wrap items-center justify-between gap-unit-sm mb-unit-md">
+            <h2
+              id="booking-step-1-heading"
+              class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface"
+            >
+              {booking.checkout.step1Title}
+            </h2>
+            <span class="inline-flex items-center gap-1.5 px-unit-sm py-1 border border-light-border-medium dark:border-dark-border-medium font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant rounded-none">
+              <Icon name="videocam" class="text-[16px] text-light-primary dark:text-dark-primary" />
+              <span>{booking.formatBadge}</span>
+            </span>
+          </div>
+
+          <div
+            class="grid grid-cols-1 sm:grid-cols-3 gap-unit-sm"
+            role="group"
+            aria-labelledby="booking-step-1-heading"
+          >
+            {booking.sessions.map((session) => {
+              const isSelected = session.id === defaultSession.id;
+              return (
+                <button
+                  type="button"
+                  data-session-id={session.id}
+                  aria-pressed={isSelected ? 'true' : 'false'}
+                  class:list={[
+                    'session-option text-left p-unit-md rounded-none transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary flex flex-col justify-between gap-unit-sm',
+                    isSelected
+                      ? 'border-2 border-light-primary dark:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container-low'
+                      : 'border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface hover:border-light-border-medium dark:hover:border-dark-border-medium',
+                  ]}
+                >
+                  <div class="flex items-center justify-between gap-unit-xs w-full">
+                    <span
+                      data-radio-outer
+                      class:list={[
+                        'w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center shrink-0',
+                        isSelected
+                          ? 'border-light-primary dark:border-dark-primary'
+                          : 'border-light-border-medium dark:border-dark-border-medium',
+                      ]}
+                      aria-hidden="true"
+                    >
+                      <span
+                        data-radio-dot
+                        class:list={[
+                          'w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary',
+                          isSelected ? 'block' : 'hidden',
+                        ]}
+                      />
+                    </span>
+                    <span class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface">
+                      {booking.currencySymbol}{session.price}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p class="font-label text-label-lg text-light-tertiary dark:text-dark-on-surface">
+                      {session.shortTitle || session.title}
+                    </p>
+                    <p class="font-body text-label-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                      {session.shortDuration || session.duration}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Step 2: Choose Date & Time */}
+        <section
+          aria-labelledby="booking-step-2-heading"
+          class="mt-unit-xl pt-unit-xl border-t border-light-outline-variant dark:border-dark-outline-variant"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-unit-sm mb-unit-md">
+            <h2
+              id="booking-step-2-heading"
+              class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface"
+            >
+              {booking.checkout.step2Title}
+            </h2>
+            <span class="inline-flex items-center gap-1.5 font-body text-label-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <Icon name="schedule" class="text-[16px] text-light-primary dark:text-dark-primary" />
+              <span>{booking.timezoneLabel}</span>
+            </span>
+          </div>
+
+          {/* Interactive Month Calendar */}
+          <div class="border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface p-unit-md rounded-none">
+            <div class="flex items-center justify-between gap-unit-sm pb-unit-sm mb-unit-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <button
+                type="button"
+                id="cal-prev-month"
+                aria-label={ui.previousMonth}
+                class="w-10 h-10 inline-flex items-center justify-center rounded-none border border-light-border-medium dark:border-dark-border-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              >
+                <Icon name="chevron_left" class="text-[20px]" />
+              </button>
+
+              <p
+                id="cal-month-title"
+                aria-live="polite"
+                class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface"
+              >
+                &nbsp;
+              </p>
+
+              <button
+                type="button"
+                id="cal-next-month"
+                aria-label={ui.nextMonth}
+                class="w-10 h-10 inline-flex items-center justify-center rounded-none border border-light-border-medium dark:border-dark-border-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              >
+                <Icon name="chevron_right" class="text-[20px]" />
+              </button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 mb-unit-xs text-center" aria-hidden="true">
+              {weekdayHeaders.map((dayName) => (
+                <div class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">
+                  {dayName}
+                </div>
+              ))}
+            </div>
+
+            <div
+              id="cal-grid"
+              class="grid grid-cols-7 gap-1"
+              role="group"
+              aria-label="Appointment dates"
+            />
+          </div>
+
+          {/* Time Slots */}
+          <div class="mt-unit-md">
+            <p class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-unit-sm">
+              {ui.availableTimesFor}{' '}
+              <span
+                id="selected-date-label"
+                class="text-light-tertiary dark:text-dark-on-surface font-semibold"
+              >
+                —
+              </span>
+            </p>
+
+            <div
+              id="time-slots-grid"
+              class="flex flex-wrap gap-unit-xs"
+              role="group"
+              aria-label="Available time slots"
+            >
+              {booking.availability.timeSlots.map((slot, index) => {
+                const isFirst = index === 0;
+                return (
+                  <button
+                    type="button"
+                    data-time-slot={slot}
+                    aria-pressed={isFirst ? 'true' : 'false'}
+                    class:list={[
+                      'time-slot-btn px-unit-md py-2.5 rounded-none font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary',
+                      isFirst
+                        ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-primary dark:border-dark-primary'
+                        : 'bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-border-medium dark:border-dark-border-medium hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary',
+                    ]}
+                  >
+                    {slot}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Right Column: Step 3 Summary & Checkout */}
+      <div class="lg:col-span-5">
+        <Card variant="elevated" as="section" class="lg:sticky lg:top-28">
+          <h2 class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface">
+            {booking.checkout.step3Title}
+          </h2>
+          <p class="font-body text-label-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+            {booking.checkout.step3Subtitle}
+          </p>
+
+          {/* Live Summary Box */}
+          <div class="my-unit-md py-unit-md border-y border-light-border-medium dark:border-dark-border-medium flex flex-col gap-1.5">
+            <div class="flex items-baseline justify-between gap-unit-sm">
+              <span
+                id="summary-session"
+                class="font-label text-label-lg text-light-tertiary dark:text-dark-on-surface"
+              >
+                {defaultSession.title}
+              </span>
+              <span
+                id="summary-price"
+                class="font-headline text-headline-md text-light-tertiary dark:text-dark-on-surface shrink-0"
+              >
+                {booking.currencySymbol}{defaultSession.price}
+              </span>
+            </div>
+
+            <p
+              id="summary-datetime"
+              class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              —
+            </p>
+
+            <p
+              id="summary-duration"
+              class="font-body text-label-md font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              {defaultSession.duration} · {defaultSession.format}
+            </p>
+          </div>
+
+          <form
+            id="booking-checkout-form"
+            name="appointment-booking"
+            method="POST"
+            action={formAction}
+            data-netlify={isNetlify ? 'true' : undefined}
+            class="flex flex-col gap-unit-md"
+          >
+            {isNetlify && <input type="hidden" name="form-name" value="appointment-booking" />}
+            <input type="hidden" name="sessionId" id="input-session-id" value={defaultSession.id} />
+            <input
+              type="hidden"
+              name="sessionTitle"
+              id="input-session-title"
+              value={defaultSession.title}
+            />
+            <input type="hidden" name="appointmentDate" id="input-appointment-date" value="" />
+            <input
+              type="hidden"
+              name="appointmentTime"
+              id="input-appointment-time"
+              value={booking.availability.timeSlots[0]}
+            />
+            <input
+              type="hidden"
+              name="appointmentPrice"
+              id="input-appointment-price"
+              value={`${booking.currencySymbol}${defaultSession.price}`}
+            />
+
+            <InputField
+              label={ui.fullNameLabel}
+              name="fullName"
+              type="text"
+              placeholder={ui.fullNamePlaceholder}
+              required={true}
+            />
+
+            <InputField
+              label={ui.emailLabel}
+              name="email"
+              type="email"
+              placeholder={ui.emailPlaceholder}
+              icon="mail"
+              required={true}
+            />
+
+            {booking.checkout.requirePaymentCard ? (
+              <div class="flex flex-col gap-unit-xs">
+                <div class="flex items-center justify-between gap-unit-xs">
+                  <label
+                    for="booking-card-number"
+                    class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >
+                    {ui.paymentCardLabel}
+                  </label>
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <Icon name="lock" class="text-[14px] text-light-primary dark:text-dark-primary" />
+                    <span>{ui.encryptedLabel}</span>
+                  </span>
+                </div>
+
+                <div class="relative">
+                  <span
+                    class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-light-primary dark:text-dark-primary"
+                    aria-hidden="true"
+                  >
+                    <Icon name="credit_card" class="text-[20px]" />
+                  </span>
+                  <input
+                    id="booking-card-number"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder={ui.cardNumberPlaceholder}
+                    required={booking.checkout.formProvider === 'demo'}
+                    class="h-12 w-full rounded-none bg-light-surface dark:bg-dark-surface border border-light-border-medium dark:border-dark-border-medium pl-10 pr-4 font-mono text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
+                  />
+                </div>
+
+                <div class="grid grid-cols-2 gap-unit-xs">
+                  <div>
+                    <label for="booking-card-expiry" class="sr-only">
+                      {ui.expiryPlaceholder}
+                    </label>
+                    <input
+                      id="booking-card-expiry"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      aria-label={ui.expiryPlaceholder}
+                      placeholder={ui.expiryPlaceholder}
+                      required={booking.checkout.formProvider === 'demo'}
+                      class="h-12 w-full rounded-none bg-light-surface dark:bg-dark-surface border border-light-border-medium dark:border-dark-border-medium px-4 font-mono text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
+                    />
+                  </div>
+                  <div>
+                    <label for="booking-card-cvc" class="sr-only">
+                      {ui.cvcPlaceholder}
+                    </label>
+                    <input
+                      id="booking-card-cvc"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      aria-label={ui.cvcPlaceholder}
+                      placeholder={ui.cvcPlaceholder}
+                      required={booking.checkout.formProvider === 'demo'}
+                      class="h-12 w-full rounded-none bg-light-surface dark:bg-dark-surface border border-light-border-medium dark:border-dark-border-medium px-4 font-mono text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <InputField
+                label={ui.notesLabel}
+                name="notes"
+                type="textarea"
+                rows={3}
+                placeholder={ui.notesPlaceholder}
+              />
+            )}
+
+            <button
+              id="booking-submit-btn"
+              type="submit"
+              class="w-full py-3.5 px-unit-md rounded-none bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-primary dark:border-dark-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover active:bg-light-primary-active dark:active:bg-dark-primary-active font-label text-label-lg inline-flex items-center justify-center gap-unit-xs transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <span id="booking-submit-label">
+                {booking.checkout.confirmButtonPrefix} {booking.currencySymbol}{defaultSession.price}
+              </span>
+            </button>
+
+            <div
+              id="booking-confirmed"
+              role="status"
+              aria-live="polite"
+              class="hidden p-unit-md rounded-none bg-light-status-success-bg dark:bg-dark-status-success-bg border border-light-status-success-border dark:border-dark-status-success-border"
+            >
+              <div class="flex items-start gap-unit-xs">
+                <Icon
+                  name="check_circle"
+                  class="text-[20px] text-light-success dark:text-dark-success mt-0.5 shrink-0"
+                />
+                <div>
+                  <p class="font-label text-label-lg text-light-success dark:text-dark-success">
+                    {booking.checkout.confirmedTitle}
+                  </p>
+                  <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-1">
+                    {booking.checkout.confirmedMessage}
+                  </p>
+                  <p
+                    id="booking-confirmed-summary"
+                    class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-unit-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          </form>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  interface BookingSession {
+    id: string;
+    title: string;
+    shortTitle: string;
+    duration: string;
+    shortDuration: string;
+    price: number;
+    format: string;
+    paymentUrl?: string;
+  }
+
+  interface BookingClientConfig {
+    locale: string;
+    currencySymbol: string;
+    timezoneLabel: string;
+    defaultSessionId: string;
+    sessions: BookingSession[];
+    availability: {
+      availableWeekdays: number[];
+      leadTimeDays: number;
+      bookingWindowMonths: number;
+      blockedDates: string[];
+      timeSlots: string[];
+    };
+    checkout: {
+      formProvider: 'demo' | 'netlify' | 'formspree' | 'stripe_link';
+      confirmButtonPrefix: string;
+      externalUrl: string;
+    };
+  }
+
+  function toIsoDate(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseIsoDate(iso: string): Date {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function initBookingWidget() {
+    const root = document.getElementById('booking-widget');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const rawConfig = root.dataset.bookingConfig;
+    if (!rawConfig) return;
+    const config: BookingClientConfig = JSON.parse(rawConfig);
+
+    const monthFormatter = new Intl.DateTimeFormat(config.locale, {
+      month: 'long',
+      year: 'numeric',
+    });
+    const fullDateFormatter = new Intl.DateTimeFormat(config.locale, {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+    });
+
+    // Compute booking date window
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const minDate = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() + config.availability.leadTimeDays
+    );
+    const maxDate = new Date(
+      today.getFullYear(),
+      today.getMonth() + config.availability.bookingWindowMonths,
+      today.getDate()
+    );
+
+    const blockedSet = new Set(config.availability.blockedDates);
+    const weekdaySet = new Set(config.availability.availableWeekdays);
+
+    function isDateAvailable(date: Date): boolean {
+      if (date < minDate || date > maxDate) return false;
+      if (!weekdaySet.has(date.getDay())) return false;
+      if (blockedSet.has(toIsoDate(date))) return false;
+      return true;
+    }
+
+    // Find first available date within window
+    let firstAvailableIso = '';
+    const cursor = new Date(minDate.getTime());
+    while (cursor <= maxDate) {
+      if (isDateAvailable(cursor)) {
+        firstAvailableIso = toIsoDate(cursor);
+        break;
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    // Pre-select session from URL ?session=<id> if valid, else defaultSessionId
+    const params = new URLSearchParams(window.location.search);
+    const requestedSessionId = params.get('session');
+    const initialSession =
+      config.sessions.find((s) => s.id === requestedSessionId) ??
+      config.sessions.find((s) => s.id === config.defaultSessionId) ??
+      config.sessions[0];
+
+    let selectedSessionId = initialSession.id;
+    let selectedDateIso = firstAvailableIso;
+    let selectedTimeSlot = config.availability.timeSlots[0] || '';
+
+    const initialMonthRef = selectedDateIso ? parseIsoDate(selectedDateIso) : minDate;
+    let viewYear = initialMonthRef.getFullYear();
+    let viewMonth = initialMonthRef.getMonth();
+
+    // DOM Elements
+    const sessionButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('.session-option')
+    );
+    const timeSlotButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('.time-slot-btn')
+    );
+    const prevMonthBtn = document.getElementById('cal-prev-month') as HTMLButtonElement | null;
+    const nextMonthBtn = document.getElementById('cal-next-month') as HTMLButtonElement | null;
+    const monthTitleEl = document.getElementById('cal-month-title');
+    const calGridEl = document.getElementById('cal-grid');
+    const selectedDateLabelEl = document.getElementById('selected-date-label');
+
+    const summarySessionEl = document.getElementById('summary-session');
+    const summaryPriceEl = document.getElementById('summary-price');
+    const summaryDatetimeEl = document.getElementById('summary-datetime');
+    const summaryDurationEl = document.getElementById('summary-duration');
+    const submitLabelEl = document.getElementById('booking-submit-label');
+    const submitBtnEl = document.getElementById('booking-submit-btn') as HTMLButtonElement | null;
+
+    const inputSessionId = document.getElementById('input-session-id') as HTMLInputElement | null;
+    const inputSessionTitle = document.getElementById(
+      'input-session-title'
+    ) as HTMLInputElement | null;
+    const inputDate = document.getElementById('input-appointment-date') as HTMLInputElement | null;
+    const inputTime = document.getElementById('input-appointment-time') as HTMLInputElement | null;
+    const inputPrice = document.getElementById(
+      'input-appointment-price'
+    ) as HTMLInputElement | null;
+
+    const form = document.getElementById('booking-checkout-form') as HTMLFormElement | null;
+    const confirmedBanner = document.getElementById('booking-confirmed');
+    const confirmedSummary = document.getElementById('booking-confirmed-summary');
+
+    function getSelectedSession(): BookingSession {
+      return (
+        config.sessions.find((s) => s.id === selectedSessionId) ?? config.sessions[0]
+      );
+    }
+
+    function updateSessionCardsUI() {
+      sessionButtons.forEach((btn) => {
+        const isActive = btn.dataset.sessionId === selectedSessionId;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+        btn.classList.toggle('border-2', isActive);
+        btn.classList.toggle('border-light-primary', isActive);
+        btn.classList.toggle('dark:border-dark-primary', isActive);
+        btn.classList.toggle('bg-light-surface-container-low', isActive);
+        btn.classList.toggle('dark:bg-dark-surface-container-low', isActive);
+
+        btn.classList.toggle('border', !isActive);
+        btn.classList.toggle('border-light-outline-variant', !isActive);
+        btn.classList.toggle('dark:border-dark-outline-variant', !isActive);
+        btn.classList.toggle('bg-light-surface', !isActive);
+        btn.classList.toggle('dark:bg-dark-surface', !isActive);
+
+        const radioOuter = btn.querySelector('[data-radio-outer]');
+        const radioDot = btn.querySelector('[data-radio-dot]');
+        if (radioOuter) {
+          radioOuter.classList.toggle('border-light-primary', isActive);
+          radioOuter.classList.toggle('dark:border-dark-primary', isActive);
+          radioOuter.classList.toggle('border-light-border-medium', !isActive);
+          radioOuter.classList.toggle('dark:border-dark-border-medium', !isActive);
+        }
+        if (radioDot) {
+          radioDot.classList.toggle('block', isActive);
+          radioDot.classList.toggle('hidden', !isActive);
+        }
+      });
+    }
+
+    function updateTimeSlotsUI() {
+      timeSlotButtons.forEach((btn) => {
+        const isActive = btn.dataset.timeSlot === selectedTimeSlot;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+        btn.classList.toggle('bg-light-primary', isActive);
+        btn.classList.toggle('dark:bg-dark-primary', isActive);
+        btn.classList.toggle('text-light-on-primary', isActive);
+        btn.classList.toggle('dark:text-dark-on-primary', isActive);
+        btn.classList.toggle('border-light-primary', isActive);
+        btn.classList.toggle('dark:border-dark-primary', isActive);
+
+        btn.classList.toggle('bg-transparent', !isActive);
+        btn.classList.toggle('text-light-on-surface-variant', !isActive);
+        btn.classList.toggle('dark:text-dark-on-surface-variant', !isActive);
+        btn.classList.toggle('border-light-border-medium', !isActive);
+        btn.classList.toggle('dark:border-dark-border-medium', !isActive);
+      });
+    }
+
+    function renderCalendar() {
+      if (!calGridEl || !monthTitleEl) return;
+
+      const monthStart = new Date(viewYear, viewMonth, 1);
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const startWeekday = monthStart.getDay();
+
+      monthTitleEl.textContent = monthFormatter.format(monthStart);
+
+      const minMonthIndex = today.getFullYear() * 12 + today.getMonth();
+      const maxMonthIndex = maxDate.getFullYear() * 12 + maxDate.getMonth();
+      const currentMonthIndex = viewYear * 12 + viewMonth;
+
+      if (prevMonthBtn) prevMonthBtn.disabled = currentMonthIndex <= minMonthIndex;
+      if (nextMonthBtn) nextMonthBtn.disabled = currentMonthIndex >= maxMonthIndex;
+
+      calGridEl.innerHTML = '';
+
+      for (let i = 0; i < startWeekday; i++) {
+        const spacer = document.createElement('div');
+        spacer.className = 'h-10';
+        spacer.setAttribute('aria-hidden', 'true');
+        calGridEl.appendChild(spacer);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cellDate = new Date(viewYear, viewMonth, day);
+        const iso = toIsoDate(cellDate);
+        const available = isDateAvailable(cellDate);
+        const isSelected = available && iso === selectedDateIso;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(day);
+        btn.setAttribute('aria-label', fullDateFormatter.format(cellDate));
+
+        if (!available) {
+          btn.disabled = true;
+          btn.setAttribute('aria-disabled', 'true');
+          btn.className =
+            'h-10 w-full rounded-none font-body text-body-sm line-through bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed opacity-60';
+        } else if (isSelected) {
+          btn.dataset.date = iso;
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className =
+            'cal-day-btn h-10 w-full rounded-none font-label text-body-sm font-semibold bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-primary dark:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
+        } else {
+          btn.dataset.date = iso;
+          btn.setAttribute('aria-pressed', 'false');
+          btn.className =
+            'cal-day-btn h-10 w-full rounded-none font-body text-body-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
+        }
+
+        if (available) {
+          btn.addEventListener('click', () => {
+            selectedDateIso = iso;
+            if (confirmedBanner) confirmedBanner.classList.add('hidden');
+            renderCalendar();
+            updateSummaryUI();
+          });
+        }
+
+        calGridEl.appendChild(btn);
+      }
+    }
+
+    function updateSummaryUI() {
+      const session = getSelectedSession();
+      const priceText = `${config.currencySymbol}${session.price}`;
+      const formattedDate = selectedDateIso
+        ? fullDateFormatter.format(parseIsoDate(selectedDateIso))
+        : 'No available dates';
+      const dateTimeText =
+        selectedDateIso && selectedTimeSlot
+          ? `${formattedDate} · ${selectedTimeSlot}`
+          : formattedDate;
+
+      if (selectedDateLabelEl) selectedDateLabelEl.textContent = formattedDate;
+      if (summarySessionEl) summarySessionEl.textContent = session.title;
+      if (summaryPriceEl) summaryPriceEl.textContent = priceText;
+      if (summaryDatetimeEl) summaryDatetimeEl.textContent = dateTimeText;
+      if (summaryDurationEl) {
+        summaryDurationEl.textContent = `${session.duration} · ${session.format}`;
+      }
+      if (submitLabelEl) {
+        submitLabelEl.textContent = `${config.checkout.confirmButtonPrefix} ${priceText}`;
+      }
+      if (submitBtnEl) {
+        submitBtnEl.disabled = !selectedDateIso || !selectedTimeSlot;
+      }
+
+      if (inputSessionId) inputSessionId.value = session.id;
+      if (inputSessionTitle) inputSessionTitle.value = session.title;
+      if (inputDate) inputDate.value = selectedDateIso;
+      if (inputTime) inputTime.value = selectedTimeSlot;
+      if (inputPrice) inputPrice.value = priceText;
+    }
+
+    // Event Listeners
+    sessionButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.sessionId;
+        if (!id) return;
+        selectedSessionId = id;
+        if (confirmedBanner) confirmedBanner.classList.add('hidden');
+        updateSessionCardsUI();
+        updateSummaryUI();
+      });
+    });
+
+    timeSlotButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.timeSlot;
+        if (!slot) return;
+        selectedTimeSlot = slot;
+        if (confirmedBanner) confirmedBanner.classList.add('hidden');
+        updateTimeSlotsUI();
+        updateSummaryUI();
+      });
+    });
+
+    prevMonthBtn?.addEventListener('click', () => {
+      viewMonth -= 1;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    nextMonthBtn?.addEventListener('click', () => {
+      viewMonth += 1;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    });
+
+    form?.addEventListener('submit', (event) => {
+      const session = getSelectedSession();
+      const provider = config.checkout.formProvider;
+
+      if (provider === 'stripe_link') {
+        event.preventDefault();
+        const targetUrl = session.paymentUrl || config.checkout.externalUrl;
+        if (targetUrl) {
+          window.location.href = targetUrl;
+          return;
+        }
+      }
+
+      if (provider === 'demo' || provider === 'stripe_link') {
+        event.preventDefault();
+        const formattedDate = selectedDateIso
+          ? fullDateFormatter.format(parseIsoDate(selectedDateIso))
+          : '';
+        if (confirmedSummary) {
+          confirmedSummary.textContent = `${session.title} · ${formattedDate} at ${selectedTimeSlot} (${config.timezoneLabel})`;
+        }
+        confirmedBanner?.classList.remove('hidden');
+      }
+    });
+
+    // Initial render
+    updateSessionCardsUI();
+    updateTimeSlotsUI();
+    renderCalendar();
+    updateSummaryUI();
+  }
+
+  initBookingWidget();
+  document.addEventListener('astro:page-load', initBookingWidget);
+</script>

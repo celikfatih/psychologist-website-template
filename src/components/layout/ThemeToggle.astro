@@ -1,0 +1,88 @@
+---
+import { getUiConfig } from '@lib/config';
+
+export interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const ui = getUiConfig();
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label={ui.toggleThemeLabel}
+  title={ui.toggleThemeLabel}
+  class:list={[
+    'w-10 h-10 rounded-none border border-light-border-medium dark:border-dark-border-medium bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low inline-flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface',
+    className,
+  ]}
+>
+  <!-- Moon icon shown in light mode -->
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    aria-hidden="true"
+    class="inline-flex dark:hidden"
+  >
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+  </svg>
+
+  <!-- Sun icon shown in dark mode -->
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    aria-hidden="true"
+    class="hidden dark:inline-flex"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+  </svg>
+</button>
+
+<script>
+  function initThemeToggles() {
+    const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    const syncAria = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      toggles.forEach((btn) => btn.setAttribute('aria-pressed', String(isDark)));
+    };
+
+    syncAria();
+
+    toggles.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const nextIsDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextIsDark);
+        document.documentElement.dataset.theme = nextIsDark ? 'dark' : 'light';
+        try {
+          localStorage.setItem('site-theme', nextIsDark ? 'dark' : 'light');
+        } catch {
+          // Ignore storage errors in private browsing
+        }
+        syncAria();
+      });
+    });
+  }
+
+  initThemeToggles();
+  document.addEventListener('astro:page-load', initThemeToggles);
+</script>

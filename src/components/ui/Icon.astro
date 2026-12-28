@@ -1,0 +1,291 @@
+---
+export interface Props {
+  name: string;
+  size?: 'sm' | 'md' | 'lg' | number;
+  ariaHidden?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  name,
+  size,
+  ariaHidden,
+  ariaLabel,
+  class: className = '',
+} = Astro.props;
+
+const hasExplicitTextSize =
+  /\btext-(xs|sm|base|lg|xl|2xl|3xl|4xl|\[|label-|body-|headline-|display-|mono-)/.test(
+    className,
+  );
+
+const sizeClass =
+  size === 'sm'
+    ? 'text-[16px]'
+    : size === 'md'
+      ? 'text-[20px]'
+      : size === 'lg'
+        ? 'text-[24px]'
+        : !size && !hasExplicitTextSize
+          ? 'text-[20px]'
+          : '';
+
+const inlineStyle = typeof size === 'number' ? `font-size: ${size}px;` : undefined;
+const isDecorative = !ariaLabel && (ariaHidden ?? true);
+
+interface IconDef {
+  paths?: string[];
+  filledPaths?: string[];
+  circles?: Array<{ cx: number; cy: number; r: number; fill?: boolean }>;
+  rects?: Array<{ x: number; y: number; width: number; height: number; rx?: number }>;
+}
+
+const ICONS: Record<string, IconDef> = {
+  dark_mode: {
+    paths: ['M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z'],
+  },
+  light_mode: {
+    circles: [{ cx: 12, cy: 12, r: 4 }],
+    paths: [
+      'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41',
+    ],
+  },
+  calendar_today: {
+    rects: [{ x: 3.5, y: 4.5, width: 17, height: 16 }],
+    paths: ['M3.5 9.5h17M8 2.5v4M16 2.5v4'],
+  },
+  event: {
+    rects: [{ x: 3.5, y: 4.5, width: 17, height: 16 }],
+    paths: ['M3.5 9.5h17M8 2.5v4M16 2.5v4'],
+  },
+  arrow_back: {
+    paths: ['M19 12H5M11 18l-6-6 6-6'],
+  },
+  arrow_forward: {
+    paths: ['M5 12h14M13 6l6 6-6 6'],
+  },
+  north_east: {
+    paths: ['M7 17L17 7M9 7h8v8'],
+  },
+  chevron_left: {
+    paths: ['M15 18l-6-6 6-6'],
+  },
+  chevron_right: {
+    paths: ['M9 6l6 6-6 6'],
+  },
+  expand_more: {
+    paths: ['M6 9l6 6 6-6'],
+  },
+  expand_less: {
+    paths: ['M6 15l6-6 6 6'],
+  },
+  mail: {
+    rects: [{ x: 2.5, y: 4.5, width: 19, height: 15 }],
+    paths: ['m3 5.5 9 7 9-7'],
+  },
+  email: {
+    rects: [{ x: 2.5, y: 4.5, width: 19, height: 15 }],
+    paths: ['m3 5.5 9 7 9-7'],
+  },
+  lock: {
+    rects: [{ x: 4.5, y: 10.5, width: 15, height: 10.5 }],
+    paths: ['M8 10.5V7a4 4 0 0 1 8 0v3.5'],
+    circles: [{ cx: 12, cy: 15.75, r: 1.1, fill: true }],
+  },
+  check_circle: {
+    circles: [{ cx: 12, cy: 12, r: 9 }],
+    paths: ['m8.5 12.2 2.4 2.4 4.8-4.8'],
+  },
+  check: {
+    paths: ['M4.5 12.5l5 5 10-10'],
+  },
+  verified_user: {
+    paths: [
+      'M12 2.5 4.5 5.8v5.5c0 5 3.2 9.5 7.5 10.7 4.3-1.2 7.5-5.7 7.5-10.7V5.8L12 2.5Z',
+      'm8.8 12.2 2.2 2.2 4.4-4.4',
+    ],
+  },
+  verified: {
+    paths: [
+      'M12 2.5l2.4 1.8 3-.3.9 2.9 2.6 1.5-1.1 2.8 1.1 2.8-2.6 1.5-.9 2.9-3-.3L12 21.5l-2.4-1.8-3 .3-.9-2.9-2.6-1.5 1.1-2.8-1.1-2.8 2.6-1.5.9-2.9 3 .3L12 2.5Z',
+      'm8.8 12.2 2.2 2.2 4.4-4.4',
+    ],
+  },
+  videocam: {
+    rects: [{ x: 2.5, y: 6.5, width: 13.5, height: 11 }],
+    paths: ['m16 10.2 5.5-3v9.6l-5.5-3'],
+  },
+  schedule: {
+    circles: [{ cx: 12, cy: 12, r: 9 }],
+    paths: ['M12 7v5.2l3.5 2'],
+  },
+  location_on: {
+    paths: ['M12 21.5s7-6.2 7-11.8a7 7 0 1 0-14 0c0 5.6 7 11.8 7 11.8Z'],
+    circles: [{ cx: 12, cy: 9.7, r: 2.4 }],
+  },
+  call: {
+    paths: [
+      'M5.5 3.5h3.2l1.6 4.2-2.1 1.7a12.4 12.4 0 0 0 6.4 6.4l1.7-2.1 4.2 1.6v3.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2Z',
+    ],
+  },
+  school: {
+    paths: [
+      'M12 3.5 2.5 8.5 12 13.5l9.5-5L12 3.5Z',
+      'M6.5 10.8v5.2c0 1.8 2.5 3.3 5.5 3.3s5.5-1.5 5.5-3.3v-5.2',
+      'M21.5 8.5v6',
+    ],
+  },
+  workspace_premium: {
+    circles: [{ cx: 12, cy: 9.5, r: 6 }],
+    paths: ['M8.8 14.6 7.5 21.5l4.5-2.3 4.5 2.3-1.3-6.9'],
+  },
+  menu_book: {
+    paths: [
+      'M12 6.2C10.2 4.9 7.5 4.5 4 4.5v14c3.5 0 6.2.4 8 1.7 1.8-1.3 4.5-1.7 8-1.7v-14c-3.5 0-6.2.4-8 1.7Z',
+      'M12 6.2v14',
+    ],
+  },
+  psychology: {
+    paths: [
+      'M13 3.5a6.5 6.5 0 0 0-6.5 6.5c0 1.9.7 3.4 1.8 4.6v4.9h6.5v-3h2.2v-3.5l1.5-1.2-1.5-2.3V9.5A6 6 0 0 0 13 3.5Z',
+      'M11 9.5a2 2 0 1 1 2 2v1.5',
+    ],
+  },
+  self_improvement: {
+    circles: [{ cx: 12, cy: 5, r: 2 }],
+    paths: [
+      'M12 8.5v4.5',
+      'M7 14.5c1.8-1.5 3.3-2 5-2s3.2.5 5 2',
+      'M5.5 19.5c2-1.5 4.2-2 6.5-2s4.5.5 6.5 2',
+    ],
+  },
+  favorite: {
+    filledPaths: [
+      'M12 20.6 10.6 19.3C5.6 14.8 2.5 12 2.5 8.4A4.9 4.9 0 0 1 7.4 3.5c1.7 0 3.4.8 4.6 2.1a6 6 0 0 1 4.6-2.1 4.9 4.9 0 0 1 4.9 4.9c0 3.6-3.1 6.4-8.1 10.9L12 20.6Z',
+    ],
+  },
+  favorite_border: {
+    paths: [
+      'M12 20.4 10.7 19.2C5.8 14.8 2.8 12 2.8 8.5A4.7 4.7 0 0 1 7.5 3.8c1.7 0 3.3.8 4.5 2.1a5.8 5.8 0 0 1 4.5-2.1 4.7 4.7 0 0 1 4.7 4.7c0 3.5-3 6.3-7.9 10.7L12 20.4Z',
+    ],
+  },
+  groups: {
+    circles: [
+      { cx: 9, cy: 8.5, r: 3 },
+      { cx: 16.5, cy: 9.5, r: 2.3 },
+    ],
+    paths: [
+      'M3.5 19.5v-1.2A4.8 4.8 0 0 1 8.3 13.5h1.4a4.8 4.8 0 0 1 4.8 4.8v1.2',
+      'M15.5 14.2h1.3a3.7 3.7 0 0 1 3.7 3.7v1.6',
+    ],
+  },
+  spa: {
+    paths: [
+      'M12 4.5c2.4 2.8 3.6 5.8 3.6 9 0 2.8-1.6 5-3.6 6-2-1-3.6-3.2-3.6-6 0-3.2 1.2-6.2 3.6-9Z',
+      'M12 19.5c-4.5-.4-7.8-3.4-8.5-8.2 3.3.5 5.9 2.2 7.8 5',
+      'M12 19.5c4.5-.4 7.8-3.4 8.5-8.2-3.3.5-5.9 2.2-7.8 5',
+    ],
+  },
+  swap_horiz: {
+    paths: ['M4.5 9h15M15.5 5l4 4-4 4', 'M19.5 15h-15M8.5 11l-4 4 4 4'],
+  },
+  edit_note: {
+    paths: [
+      'M4 6.5h11M4 11h11M4 15.5h7',
+      'm14.5 17.5 5-5 2 2-5 5H14.5v-2Z',
+    ],
+  },
+  close: {
+    paths: ['M6 6l12 12M18 6L6 18'],
+  },
+  menu: {
+    paths: ['M4 7h16M4 12h16M4 17h16'],
+  },
+  credit_card: {
+    rects: [{ x: 2.5, y: 5, width: 19, height: 14 }],
+    paths: ['M2.5 9.5h19M6 15h4'],
+  },
+  info: {
+    circles: [
+      { cx: 12, cy: 12, r: 9 },
+      { cx: 12, cy: 8, r: 0.9, fill: true },
+    ],
+    paths: ['M12 11.2v5'],
+  },
+  open_in_new: {
+    paths: [
+      'M14 4h6v6',
+      'M20 4l-9.5 9.5',
+      'M19 13.5v6h-15v-15h6',
+    ],
+  },
+  article: {
+    rects: [{ x: 4, y: 3.5, width: 16, height: 17 }],
+    paths: ['M7.5 8.5h9M7.5 12h9M7.5 15.5h5.5'],
+  },
+  person: {
+    circles: [{ cx: 12, cy: 8, r: 3.8 }],
+    paths: ['M4.5 20v-1.2a6.5 6.5 0 0 1 6.5-6.5h2a6.5 6.5 0 0 1 6.5 6.5V20'],
+  },
+  globe: {
+    circles: [{ cx: 12, cy: 12, r: 9 }],
+    paths: [
+      'M3 12h18',
+      'M12 3c2.5 2.5 3.9 5.7 3.9 9s-1.4 6.5-3.9 9c-2.5-2.5-3.9-5.7-3.9-9S9.5 5.5 12 3Z',
+    ],
+  },
+  language: {
+    circles: [{ cx: 12, cy: 12, r: 9 }],
+    paths: [
+      'M3 12h18',
+      'M12 3c2.5 2.5 3.9 5.7 3.9 9s-1.4 6.5-3.9 9c-2.5-2.5-3.9-5.7-3.9-9S9.5 5.5 12 3Z',
+    ],
+  },
+  content_copy: {
+    rects: [{ x: 8.5, y: 8.5, width: 11.5, height: 11.5 }],
+    paths: ['M15.5 8.5V4h-11.5v11.5h4.5'],
+  },
+};
+
+const fallbackIcon: IconDef = {
+  circles: [
+    { cx: 12, cy: 12, r: 8 },
+    { cx: 12, cy: 12, r: 2.2, fill: true },
+  ],
+};
+
+const def = ICONS[name] ?? fallbackIcon;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="1em"
+  height="1em"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  class:list={['inline-block shrink-0 select-none align-middle', sizeClass, className]}
+  style={inlineStyle}
+  role={ariaLabel ? 'img' : undefined}
+  aria-label={ariaLabel}
+  aria-hidden={isDecorative ? 'true' : undefined}
+>
+  {def.rects?.map((r) => (
+    <rect x={r.x} y={r.y} width={r.width} height={r.height} rx={r.rx ?? 0} />
+  ))}
+  {def.circles?.map((c) => (
+    <circle
+      cx={c.cx}
+      cy={c.cy}
+      r={c.r}
+      fill={c.fill ? 'currentColor' : 'none'}
+      stroke={c.fill ? 'none' : 'currentColor'}
+    />
+  ))}
+  {def.paths?.map((d) => <path d={d} />)}
+  {def.filledPaths?.map((d) => <path d={d} fill="currentColor" stroke="none" />)}
+</svg>

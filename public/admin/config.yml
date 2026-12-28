@@ -1,0 +1,566 @@
+# ==============================================================================
+# Decap CMS (Netlify CMS) Configuration
+# ==============================================================================
+# Enables no-code editing of clinical essays, custom pages, and all 7 YAML
+# configuration files directly from `/admin`.
+#
+# Local editing: run `npm run cms:local` alongside `npm run dev`, then open
+# http://localhost:4321/admin/
+
+# Production on Cloudflare Workers (default — uses built-in `src/worker.ts` OAuth):
+#   1. Replace `repo` with your GitHub `owner/repo`.
+#   2. Replace `base_url` with your deployed site URL (no trailing slash).
+#   3. Set secrets via `npx wrangler secret put GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+backend:
+  name: github
+  repo: your-username/psychologist-website-template
+  branch: main
+  base_url: https://example-psychology.com
+  auth_endpoint: auth
+
+# Alternative for Netlify hosting (comment out the `github` block above):
+# backend:
+#   name: git-gateway
+#   branch: main
+
+# Allow local Git-less editing when running `npx decap-server` (`npm run cms:local`)
+local_backend: true
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  # ----------------------------------------------------------------------------
+  # 1. Clinical Essays (Blog Posts)
+  # ----------------------------------------------------------------------------
+  - name: "blog"
+    label: "Clinical Essays"
+    label_singular: "Essay"
+    description: "Long-form essays, reflections, and clinical notes published under /blog."
+    folder: "src/content/blog"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    summary: "{{title}} — {{category}} ({{pubDate | date('YYYY-MM-DD')}})"
+    sortable_fields: ["pubDate", "title", "category", "featured"]
+    fields:
+      - { label: "Title", name: "title", widget: "string", hint: "Use calm sentence case without promotional punctuation." }
+      - { label: "Summary / SEO Description", name: "description", widget: "text" }
+      - { label: "Publication Date", name: "pubDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Last Updated Date", name: "updatedDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: "Category", name: "category", widget: "string", default: "Reflections" }
+      - { label: "Tags", name: "tags", widget: "list", default: [], required: false }
+      - { label: "Featured Essay", name: "featured", widget: "boolean", default: false, required: false }
+      - { label: "Draft (Hide from Live Site)", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "Exclude from Search Engines (noindex)", name: "noindex", widget: "boolean", default: false, required: false }
+      - { label: "Reading Time Override (Minutes)", name: "readingTimeMinutes", widget: "number", value_type: "int", min: 1, required: false, hint: "Leave blank to calculate automatically from word count." }
+      - { label: "Social Preview Image (OG Image)", name: "ogImage", widget: "image", required: false }
+      - { label: "Essay Body", name: "body", widget: "markdown" }
+
+  # ----------------------------------------------------------------------------
+  # 2. Custom Standalone Pages (/faq, /online-therapy, /privacy-policy, etc.)
+  # ----------------------------------------------------------------------------
+  - name: "pages"
+    label: "Custom Pages"
+    label_singular: "Page"
+    description: "Standalone Markdown pages routed automatically at /<filename>. Avoid reserved slugs: about, booking, blog, 404, rss.xml, admin."
+    folder: "src/content/pages"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    summary: "{{title}}"
+    fields:
+      - { label: "Page Title", name: "title", widget: "string" }
+      - { label: "Subtitle / Meta Description", name: "description", widget: "text", required: false }
+      - { label: "Overline Label", name: "overline", widget: "string", required: false, hint: "Small uppercase label displayed above the page title." }
+      - { label: "Last Updated Date", name: "updatedDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: "Show Back to Home Link", name: "showBackLink", widget: "boolean", default: true, required: false }
+      - { label: "Show Table of Contents", name: "showTableOfContents", widget: "boolean", default: false, required: false }
+      - { label: "Draft (Hide from Live Site)", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "Exclude from Search Engines (noindex)", name: "noindex", widget: "boolean", default: false, required: false }
+      - label: "Structured FAQ Items (Schema.org FAQPage JSON-LD)"
+        name: "faq"
+        widget: "list"
+        collapsed: true
+        required: false
+        hint: "Optional explicit Q&A items for Rich Results & AI search citations. Markdown '### Question?' headings are also extracted automatically."
+        fields:
+          - { label: "Question", name: "question", widget: "string" }
+          - { label: "Answer", name: "answer", widget: "text" }
+      - label: "Bottom Call-to-Action Card"
+        name: "cta"
+        widget: "object"
+        collapsed: true
+        required: false
+        fields:
+          - { label: "Enable CTA Card", name: "enabled", widget: "boolean", default: false }
+          - { label: "Heading", name: "title", widget: "string", required: false }
+          - { label: "Description", name: "description", widget: "text", required: false }
+          - { label: "Button Label", name: "buttonLabel", widget: "string", default: "Book a Session" }
+          - { label: "Button Link (href)", name: "buttonHref", widget: "string", default: "/booking" }
+          - { label: "Button Style", name: "buttonVariant", widget: "select", options: ["primary", "secondary", "ghost"], default: "primary" }
+      - { label: "Page Content", name: "body", widget: "markdown" }
+
+  # ----------------------------------------------------------------------------
+  # 3. Declarative Site & Practice Configuration (src/data/*.yaml)
+  # ----------------------------------------------------------------------------
+  - name: "settings"
+    label: "Site & Practice Settings"
+    description: "Configure every section, menu link, clinical credential, booking session, and UI label without editing code."
+    files:
+      # 3.1 Site Identity & Theme (src/data/site.yaml)
+      - name: "site"
+        label: "1. Site Identity & Theme"
+        file: "src/data/site.yaml"
+        fields:
+          - { label: "Site Title", name: "title", widget: "string" }
+          - { label: "Brand Name (Header)", name: "brandName", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - { label: "Default SEO Description", name: "description", widget: "text" }
+          - { label: "Production Site URL", name: "siteUrl", widget: "string" }
+          - { label: "Locale (BCP 47)", name: "locale", widget: "string", default: "en-US" }
+          - { label: "Default Color Theme", name: "defaultTheme", widget: "select", options: ["light", "dark", "system"], default: "light" }
+          - { label: "Enable Header Theme Toggle", name: "enableThemeToggle", widget: "boolean", default: true }
+          - { label: "Enable RSS Feed (/rss.xml)", name: "enableRss", widget: "boolean", default: true }
+          - { label: "Default Social Image", name: "ogImage", widget: "image", default: "/images/og-default.svg" }
+          - { label: "Copyright Confidentiality Notice", name: "copyrightNotice", widget: "string" }
+          - label: "Emergency Crisis Disclaimer"
+            name: "crisisDisclaimer"
+            widget: "object"
+            fields:
+              - { label: "Show Disclaimer in Footer", name: "enabled", widget: "boolean", default: true }
+              - { label: "Disclaimer Text", name: "text", widget: "text" }
+          - label: "Technical SEO & Generative Engine Optimization (GEO)"
+            name: "seo"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Publish /llms.txt & /llms-full.txt for AI Citations", name: "enableLlmsTxt", widget: "boolean", default: true }
+              - { label: "Allow AI Search Crawlers in robots.txt", name: "allowAiCrawlers", widget: "boolean", default: true }
+              - label: "Disallowed Crawler Paths (robots.txt)"
+                name: "robotsDisallow"
+                widget: "list"
+                default: ["/admin/"]
+                field: { label: "Path Prefix", name: "path", widget: "string" }
+              - { label: "Schema.org Practice Type", name: "practiceType", widget: "select", options: ["Psychologist", "MedicalBusiness", "ProfessionalService", "Physician"], default: "Psychologist" }
+              - { label: "X / Twitter Handle (Optional)", name: "twitterHandle", widget: "string", required: false }
+              - { label: "Schema.org Price Range (Optional)", name: "priceRange", widget: "string", default: "$$", required: false }
+              - { label: "ISO Geo Region Code (Optional, e.g. US-CA)", name: "geoRegion", widget: "string", default: "US-CA", required: false }
+              - label: "Practice Languages (ISO 639-1)"
+                name: "knowsLanguage"
+                widget: "list"
+                default: ["en"]
+                field: { label: "Language Code", name: "lang", widget: "string" }
+
+      # 3.2 Navigation Menus (src/data/navigation.yaml)
+      - name: "navigation"
+        label: "2. Header & Footer Navigation"
+        file: "src/data/navigation.yaml"
+        fields:
+          - label: "Header Navigation"
+            name: "header"
+            widget: "object"
+            fields:
+              - label: "Menu Links"
+                name: "links"
+                widget: "list"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "URL / Path", name: "href", widget: "string" }
+                  - { label: "Open in New Tab", name: "external", widget: "boolean", default: false }
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - label: "Header Call-to-Action Button"
+                name: "ctaButton"
+                widget: "object"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "URL / Path", name: "href", widget: "string" }
+                  - { label: "Variant", name: "variant", widget: "select", options: ["primary", "secondary", "ghost", "destructive"], default: "primary" }
+                  - { label: "Size", name: "size", widget: "select", options: ["sm", "md", "lg"], default: "md" }
+                  - { label: "Material Icon Name", name: "icon", widget: "string", required: false }
+                  - { label: "Open in New Tab", name: "external", widget: "boolean", default: false }
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+          - label: "Footer Navigation"
+            name: "footer"
+            widget: "object"
+            fields:
+              - label: "Footer Links"
+                name: "links"
+                widget: "list"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "URL / Path", name: "href", widget: "string" }
+                  - { label: "Open in New Tab", name: "external", widget: "boolean", default: false }
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - { label: "Show Social Icons in Footer", name: "showSocialLinks", widget: "boolean", default: true }
+
+      # 3.3 Contact, Social Profiles & Share Buttons (src/data/social.yaml)
+      - name: "social"
+        label: "3. Contact, Social & Share Links"
+        file: "src/data/social.yaml"
+        fields:
+          - { label: "Practice Email", name: "email", widget: "string" }
+          - { label: "Office Phone", name: "phone", widget: "string", required: false }
+          - { label: "Office Location & Telehealth States", name: "location", widget: "string", required: false }
+          - label: "Social & Academic Profiles"
+            name: "profiles"
+            widget: "list"
+            fields:
+              - label: "Platform"
+                name: "platform"
+                widget: "select"
+                options: ["linkedin", "instagram", "x", "youtube", "substack", "spotify", "researchgate", "orcid", "whatsapp", "email", "website"]
+              - { label: "Accessible Label", name: "label", widget: "string" }
+              - { label: "Profile URL", name: "url", widget: "string" }
+              - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - { label: "Show in Footer", name: "showInFooter", widget: "boolean", default: true }
+              - { label: "Show in Contact Section", name: "showInContact", widget: "boolean", default: true }
+              - { label: "Show on About Page", name: "showInAbout", widget: "boolean", default: true }
+          - label: "Essay Share Buttons"
+            name: "shareButtons"
+            widget: "object"
+            fields:
+              - { label: "Enable Share Bar", name: "enabled", widget: "boolean", default: true }
+              - { label: "Share Heading", name: "title", widget: "string" }
+              - label: "Active Share Platforms"
+                name: "platforms"
+                widget: "select"
+                multiple: true
+                options: ["copy", "linkedin", "x", "whatsapp", "email"]
+
+      # 3.4 Psychologist Profile & About Page (src/data/profile.yaml)
+      - name: "profile"
+        label: "4. Psychologist Profile & Credentials"
+        file: "src/data/profile.yaml"
+        fields:
+          - { label: "Full Name", name: "name", widget: "string" }
+          - { label: "Credentials Suffix", name: "credentialsSuffix", widget: "string" }
+          - { label: "Clinical Title / Role", name: "role", widget: "string" }
+          - { label: "Licensure Summary", name: "licenseInfo", widget: "string" }
+          - label: "Practice Availability Badge"
+            name: "availabilityStatus"
+            widget: "object"
+            fields:
+              - { label: "Show Badge", name: "enabled", widget: "boolean", default: true }
+              - { label: "Status Label", name: "label", widget: "string" }
+              - { label: "Badge Tone", name: "tone", widget: "select", options: ["success", "warning", "error"], default: "success" }
+          - { label: "Portrait Image", name: "avatar", widget: "image" }
+          - { label: "Short Essay Byline Bio", name: "shortBio", widget: "text" }
+          - label: "About Page Content"
+            name: "aboutPage"
+            widget: "object"
+            fields:
+              - { label: "Overline", name: "overline", widget: "string" }
+              - { label: "Headline", name: "headline", widget: "string" }
+              - { label: "Lead Paragraph", name: "lead", widget: "text" }
+              - label: "Biography Paragraphs"
+                name: "narrative"
+                widget: "list"
+                field: { label: "Paragraph", name: "paragraph", widget: "text" }
+              - label: "Call-to-Action Buttons"
+                name: "ctaButtons"
+                widget: "list"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "URL / Path", name: "href", widget: "string" }
+                  - { label: "Variant", name: "variant", widget: "select", options: ["primary", "secondary", "ghost", "destructive"], default: "primary" }
+                  - { label: "Size", name: "size", widget: "select", options: ["sm", "md", "lg"], default: "md" }
+                  - { label: "Material Icon", name: "icon", widget: "string", required: false }
+                  - { label: "External", name: "external", widget: "boolean", default: false }
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - label: "Therapeutic Modalities Section"
+                name: "approachesSection"
+                widget: "object"
+                collapsed: true
+                fields:
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+                  - { label: "Section Title", name: "title", widget: "string" }
+                  - { label: "Description", name: "description", widget: "text", required: false }
+                  - label: "Modalities"
+                    name: "items"
+                    widget: "list"
+                    fields:
+                      - { label: "Modality Title", name: "title", widget: "string" }
+                      - { label: "Description", name: "description", widget: "text" }
+                      - { label: "Tags", name: "tags", widget: "list", default: [] }
+              - label: "Academic Background Section"
+                name: "educationSection"
+                widget: "object"
+                collapsed: true
+                fields:
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+                  - { label: "Section Title", name: "title", widget: "string" }
+                  - label: "Degrees & Fellowships"
+                    name: "items"
+                    widget: "list"
+                    fields:
+                      - { label: "Degree", name: "degree", widget: "string" }
+                      - { label: "Institution", name: "institution", widget: "string" }
+                      - { label: "Years / Period", name: "period", widget: "string" }
+                      - { label: "Details", name: "details", widget: "text", required: false }
+              - label: "Licensure & Affiliations Section"
+                name: "credentialsSection"
+                widget: "object"
+                collapsed: true
+                fields:
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+                  - { label: "Section Title", name: "title", widget: "string" }
+                  - label: "Credentials"
+                    name: "items"
+                    widget: "list"
+                    fields:
+                      - { label: "Title", name: "title", widget: "string" }
+                      - { label: "Organization / Board", name: "organization", widget: "string" }
+                      - { label: "License / Identifier", name: "identifier", widget: "string", required: false }
+                      - { label: "Status", name: "status", widget: "string", required: false }
+              - label: "Selected Publications Section"
+                name: "publicationsSection"
+                widget: "object"
+                collapsed: true
+                fields:
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+                  - { label: "Section Title", name: "title", widget: "string" }
+                  - label: "Publications & Lectures"
+                    name: "items"
+                    widget: "list"
+                    fields:
+                      - { label: "Title", name: "title", widget: "string" }
+                      - { label: "Journal / Venue", name: "venue", widget: "string" }
+                      - { label: "Year", name: "year", widget: "string" }
+                      - { label: "Link URL", name: "url", widget: "string", required: false }
+                      - { label: "Link Label", name: "buttonLabel", widget: "string", required: false }
+
+      # 3.5 Homepage Sections & Order (src/data/home.yaml)
+      - name: "home"
+        label: "5. Homepage Sections & Layout"
+        file: "src/data/home.yaml"
+        fields:
+          - label: "Homepage Section Order"
+            name: "sectionOrder"
+            widget: "select"
+            multiple: true
+            options: ["hero", "portfolio", "essays", "contact"]
+          - label: "Hero Section"
+            name: "hero"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - { label: "Overline", name: "overline", widget: "string" }
+              - { label: "Headline", name: "headline", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+              - label: "Buttons"
+                name: "buttons"
+                widget: "list"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "URL / Path", name: "href", widget: "string" }
+                  - { label: "Variant", name: "variant", widget: "select", options: ["primary", "secondary", "ghost", "destructive"], default: "primary" }
+                  - { label: "Size", name: "size", widget: "select", options: ["sm", "md", "lg"], default: "md" }
+                  - { label: "Material Icon", name: "icon", widget: "string", required: false }
+                  - { label: "External", name: "external", widget: "boolean", default: false }
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - label: "Trust Highlights"
+                name: "highlights"
+                widget: "list"
+                fields:
+                  - { label: "Material Icon", name: "icon", widget: "string" }
+                  - { label: "Text", name: "text", widget: "string" }
+          - label: "Practice & Portfolio Section"
+            name: "portfolio"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - { label: "Overline", name: "overline", widget: "string" }
+              - { label: "Headline", name: "headline", widget: "string" }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - label: "Clinical Specialties"
+                name: "specialties"
+                widget: "list"
+                fields:
+                  - { label: "Specialty Label", name: "label", widget: "string" }
+                  - { label: "Material Icon", name: "icon", widget: "string", required: false }
+              - { label: "Show Session Pricing Cards", name: "showSessionCards", widget: "boolean", default: true }
+              - label: "Featured Clinical Guides"
+                name: "featuredWorks"
+                widget: "object"
+                fields:
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+                  - { label: "Subheading", name: "title", widget: "string" }
+                  - label: "Items"
+                    name: "items"
+                    widget: "list"
+                    fields:
+                      - { label: "Title", name: "title", widget: "string" }
+                      - { label: "Meta Subtitle", name: "meta", widget: "string" }
+                      - { label: "Description", name: "description", widget: "text" }
+                      - label: "Button"
+                        name: "button"
+                        widget: "object"
+                        required: false
+                        fields:
+                          - { label: "Label", name: "label", widget: "string" }
+                          - { label: "URL / Path", name: "href", widget: "string" }
+                          - { label: "Variant", name: "variant", widget: "select", options: ["primary", "secondary", "ghost"], default: "secondary" }
+                          - { label: "Size", name: "size", widget: "select", options: ["sm", "md", "lg"], default: "sm" }
+                          - { label: "External", name: "external", widget: "boolean", default: false }
+                          - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+          - label: "Recent Essays Section"
+            name: "essays"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - { label: "Overline", name: "overline", widget: "string" }
+              - { label: "Headline", name: "headline", widget: "string" }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Number of Essays to Display", name: "maxItems", widget: "number", value_type: "int", min: 1, max: 12, default: 3 }
+              - label: "View All Button"
+                name: "viewAllButton"
+                widget: "object"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "URL / Path", name: "href", widget: "string" }
+                  - { label: "Variant", name: "variant", widget: "select", options: ["primary", "secondary", "ghost"], default: "secondary" }
+                  - { label: "Size", name: "size", widget: "select", options: ["sm", "md", "lg"], default: "sm" }
+                  - { label: "External", name: "external", widget: "boolean", default: false }
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+          - label: "Contact & Inquiry Section"
+            name: "contact"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - { label: "Overline", name: "overline", widget: "string" }
+              - { label: "Headline", name: "headline", widget: "string" }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Office Hours", name: "officeHours", widget: "string", required: false }
+              - label: "Action Buttons"
+                name: "buttons"
+                widget: "list"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "URL / Path", name: "href", widget: "string" }
+                  - { label: "Variant", name: "variant", widget: "select", options: ["primary", "secondary", "ghost"], default: "primary" }
+                  - { label: "Size", name: "size", widget: "select", options: ["sm", "md", "lg"], default: "md" }
+                  - { label: "External", name: "external", widget: "boolean", default: false }
+                  - { label: "Enabled", name: "enabled", widget: "boolean", default: true }
+              - label: "Inquiry Form Settings"
+                name: "contactForm"
+                widget: "object"
+                fields:
+                  - { label: "Enable Form", name: "enabled", widget: "boolean", default: true }
+                  - { label: "Submission Provider", name: "provider", widget: "select", options: ["demo", "netlify", "formspree", "mailto"], default: "demo" }
+                  - { label: "Formspree / Webhook Action URL", name: "actionUrl", widget: "string", required: false }
+                  - { label: "Submit Button Label", name: "submitButtonLabel", widget: "string" }
+                  - { label: "Clinical Privacy Note", name: "privacyNote", widget: "text", required: false }
+                  - { label: "Confirmation Message", name: "successMessage", widget: "text" }
+
+      # 3.6 Appointment Booking & Calendar (src/data/booking.yaml)
+      - name: "booking"
+        label: "6. Appointment Calendar & Sessions"
+        file: "src/data/booking.yaml"
+        fields:
+          - { label: "Enable Booking Page", name: "enabled", widget: "boolean", default: true }
+          - { label: "Booking Mode", name: "mode", widget: "select", options: ["built_in", "external_embed", "external_link"], default: "built_in" }
+          - { label: "External Scheduler URL (Cal.com / Calendly / SimplePractice)", name: "externalUrl", widget: "string", required: false }
+          - { label: "Page Title", name: "pageTitle", widget: "string" }
+          - { label: "Page Description", name: "pageDescription", widget: "text" }
+          - { label: "Timezone Label", name: "timezoneLabel", widget: "string" }
+          - { label: "Format Badge", name: "formatBadge", widget: "string" }
+          - { label: "Currency Symbol", name: "currencySymbol", widget: "string", default: "$" }
+          - { label: "Currency Code", name: "currencyCode", widget: "string", default: "USD" }
+          - { label: "Default Selected Session ID", name: "defaultSessionId", widget: "string" }
+          - label: "Session Types"
+            name: "sessions"
+            widget: "list"
+            fields:
+              - { label: "Session ID (URL slug)", name: "id", widget: "string" }
+              - { label: "Full Title", name: "title", widget: "string" }
+              - { label: "Compact Card Title", name: "shortTitle", widget: "string" }
+              - { label: "Full Duration", name: "duration", widget: "string" }
+              - { label: "Short Duration", name: "shortDuration", widget: "string" }
+              - { label: "Fee / Price", name: "price", widget: "number", value_type: "float", min: 0 }
+              - { label: "Format Label", name: "format", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+              - { label: "Card Button Label", name: "buttonLabel", widget: "string", default: "Select Session" }
+              - { label: "Direct Payment / Stripe Link", name: "paymentUrl", widget: "string", required: false }
+          - label: "Calendar Availability Rules"
+            name: "availability"
+            widget: "object"
+            fields:
+              - label: "Available Weekdays (0=Sun ... 6=Sat)"
+                name: "availableWeekdays"
+                widget: "list"
+                field: { label: "Weekday Index", name: "day", widget: "number", value_type: "int", min: 0, max: 6 }
+              - { label: "Minimum Advance Notice (Days)", name: "leadTimeDays", widget: "number", value_type: "int", min: 0, default: 1 }
+              - { label: "Booking Window (Months Ahead)", name: "bookingWindowMonths", widget: "number", value_type: "int", min: 1, default: 3 }
+              - label: "Blocked Dates (YYYY-MM-DD)"
+                name: "blockedDates"
+                widget: "list"
+                field: { label: "ISO Date", name: "date", widget: "string" }
+              - label: "Daily Time Slots"
+                name: "timeSlots"
+                widget: "list"
+                field: { label: "Time Label", name: "slot", widget: "string" }
+          - label: "Checkout & Confirmation Copy"
+            name: "checkout"
+            widget: "object"
+            fields:
+              - { label: "Require Payment Card Fields", name: "requirePaymentCard", widget: "boolean", default: true }
+              - { label: "Form Submission Provider", name: "formProvider", widget: "select", options: ["demo", "netlify", "formspree", "stripe_link"], default: "demo" }
+              - { label: "Webhook / Formspree Action URL", name: "actionUrl", widget: "string", required: false }
+              - { label: "Step 1 Heading", name: "step1Title", widget: "string" }
+              - { label: "Step 2 Heading", name: "step2Title", widget: "string" }
+              - { label: "Step 3 Heading", name: "step3Title", widget: "string" }
+              - { label: "Step 3 Subtitle", name: "step3Subtitle", widget: "string" }
+              - { label: "Confirm Button Prefix", name: "confirmButtonPrefix", widget: "string" }
+              - { label: "Confirmed Banner Title", name: "confirmedTitle", widget: "string" }
+              - { label: "Confirmed Banner Message", name: "confirmedMessage", widget: "text" }
+
+      # 3.7 UI Copy & Localization (src/data/ui.yaml)
+      - name: "ui"
+        label: "7. UI Labels & Translation"
+        file: "src/data/ui.yaml"
+        fields:
+          - { label: "Back to Home", name: "backToHome", widget: "string" }
+          - { label: "Read Essay Link", name: "readEssay", widget: "string" }
+          - { label: "Minutes Read Suffix", name: "minRead", widget: "string" }
+          - { label: "All Categories Filter", name: "allCategories", widget: "string" }
+          - { label: "Empty Category Message", name: "noPostsFound", widget: "string" }
+          - { label: "Share Essay Heading", name: "shareThisEssay", widget: "string" }
+          - { label: "Copy Link Button", name: "copyLink", widget: "string" }
+          - { label: "Link Copied Feedback", name: "linkCopied", widget: "string" }
+          - { label: "Author Byline Prefix", name: "authorBylinePrefix", widget: "string" }
+          - { label: "Previous Essay Label", name: "previousEssay", widget: "string" }
+          - { label: "Next Essay Label", name: "nextEssay", widget: "string" }
+          - { label: "Table of Contents Heading", name: "tableOfContents", widget: "string" }
+          - { label: "Last Updated Prefix", name: "lastUpdated", widget: "string" }
+          - { label: "Available Times Prefix", name: "availableTimesFor", widget: "string" }
+          - { label: "Previous Month Aria Label", name: "previousMonth", widget: "string" }
+          - { label: "Next Month Aria Label", name: "nextMonth", widget: "string" }
+          - { label: "Full Name Label", name: "fullNameLabel", widget: "string" }
+          - { label: "Full Name Placeholder", name: "fullNamePlaceholder", widget: "string" }
+          - { label: "Email Label", name: "emailLabel", widget: "string" }
+          - { label: "Email Placeholder", name: "emailPlaceholder", widget: "string" }
+          - { label: "Booking Notes Label", name: "notesLabel", widget: "string" }
+          - { label: "Booking Notes Placeholder", name: "notesPlaceholder", widget: "string" }
+          - { label: "Payment Card Label", name: "paymentCardLabel", widget: "string" }
+          - { label: "Encrypted Badge Label", name: "encryptedLabel", widget: "string" }
+          - { label: "Card Number Placeholder", name: "cardNumberPlaceholder", widget: "string" }
+          - { label: "Card Expiry Placeholder", name: "expiryPlaceholder", widget: "string" }
+          - { label: "Card CVC Placeholder", name: "cvcPlaceholder", widget: "string" }
+          - { label: "Contact Message Label", name: "messageLabel", widget: "string" }
+          - { label: "Contact Message Placeholder", name: "messagePlaceholder", widget: "string" }
+          - { label: "Contact Subject Label", name: "subjectLabel", widget: "string" }
+          - { label: "Contact Subject Placeholder", name: "subjectPlaceholder", widget: "string" }
+          - { label: "Theme Toggle Aria Label", name: "toggleThemeLabel", widget: "string" }
+          - { label: "Open Menu Aria Label", name: "openMenuLabel", widget: "string" }
+          - { label: "Close Menu Aria Label", name: "closeMenuLabel", widget: "string" }
+          - { label: "404 Overline", name: "notFoundOverline", widget: "string" }
+          - { label: "404 Title", name: "notFoundTitle", widget: "string" }
+          - { label: "404 Description", name: "notFoundDescription", widget: "text" }
+          - { label: "404 Return Button Label", name: "notFoundButtonLabel", widget: "string" }
